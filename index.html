@@ -705,12 +705,16 @@ function drawMarks(m) {
   // 기록선
   ctx.textAlign = 'right';
   const lines = ranks.map((t, i) => ({ h: t.h, s: `${i + 1}위 ${t.n}`, c: '255,209,102' }));
-  if (runBest > 0) lines.push({ h: runBest, s: '내 최고', c: '244,241,222' });
+  const me = myName();
+  if (runBest > 0 && !ranks.some(r => r.n === me && r.h === runBest)) lines.push({ h: runBest, s: '내 최고', c: '244,241,222' });
+  lines.sort((a, b) => a.h - b.h);
+  let lastLabel = 1e9;
   for (const l of lines) {
     const y = Y(l.h * PXM); if (y < -10 || y > H + 10) continue;
+    const ly = Math.min(y - 9, lastLabel - 14); lastLabel = ly;
     ctx.strokeStyle = `rgba(${l.c},.38)`; ctx.setLineDash([4, 6]); ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = `rgba(${l.c},.75)`; ctx.font = '11px sans-serif'; ctx.fillText(`${l.s} · ${l.h.toLocaleString()}m`, W - 8, y - 9);
+    ctx.fillStyle = `rgba(${l.c},.75)`; ctx.font = '11px sans-serif'; ctx.fillText(`${l.s} · ${l.h.toLocaleString()}m`, W - 8, ly);
   }
 }
 
@@ -798,9 +802,10 @@ function drawPlayer(now) {
     const f = steps / 6, i = Math.floor(f);
     if (i + 1 < ghost.length) {
       const gx = lerp(ghost[i], ghost[i + 1], f - i);
-      ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.lineWidth = 1.2;
+      const sep = Math.abs(gx - px);
+      ctx.strokeStyle = `rgba(255,255,255,${.28 * clamp((sep - 4) / 10, 0, 1)})`; ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.arc(gx, PY, R, 0, 6.29); ctx.stroke();
-      if (T < 4) { ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.font = '10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('지난 최고', gx, PY + 22); }
+      if (T < 4 && sep > 34) { ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.font = '10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('지난 최고', gx, PY + 22); }
     }
   }
   if (state === 'dead') return;
