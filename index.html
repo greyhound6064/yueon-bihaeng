@@ -2,79 +2,139 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>유언비행</title>
 <meta name="description" content="하늘로 오르다 떨어지면, 그 자리에 한마디를 남깁니다. 다른 사람들이 남긴 유언을 스쳐 지나가며 더 높이 올라가 보세요.">
-<meta name="theme-color" content="#1b2145">
+<meta property="og:title" content="유언비행">
+<meta property="og:description" content="하늘로 오르다 떨어지면, 그 자리에 한마디를 남깁니다.">
+<meta name="theme-color" content="#0b0d1c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; height: 100%; background: #07080f; overflow: hidden; overscroll-behavior: none; }
+  html, body { margin: 0; height: 100%; background: #05060c; overflow: hidden; overscroll-behavior: none; }
   body { font-family: -apple-system, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; color: #f4f1de;
          display: flex; align-items: center; justify-content: center; user-select: none; -webkit-user-select: none; }
-  #stage { position: relative; }
+  #stage { position: relative; overflow: hidden; box-shadow: 0 0 80px rgba(0,0,0,.6); }
   canvas { display: block; touch-action: none; }
-  .panel { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center;
-           padding: 20px 26px; text-align: center; background: rgba(8, 10, 24, .62); backdrop-filter: blur(3px); overflow-y: auto; }
-  .panel.on { display: flex; }
-  h1 { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 40px; letter-spacing: .12em; margin: 0 0 8px; text-indent: .12em; }
-  .sub { font-family: "Gowun Batang", serif; font-size: 14px; line-height: 1.7; opacity: .78; margin: 0 0 22px; }
-  .big { font-size: 54px; font-weight: 200; line-height: 1; letter-spacing: -.02em; }
-  .big small { font-size: 20px; opacity: .6; margin-left: 3px; }
-  .note { font-size: 12px; opacity: .6; min-height: 17px; margin: 6px 0 14px; }
-  .note.hot { color: #ffd166; opacity: 1; }
-  input { width: 100%; max-width: 270px; padding: 11px 14px; border-radius: 10px; border: 1px solid rgba(244,241,222,.28);
-          background: rgba(255,255,255,.07); color: #f4f1de; font-size: 15px; font-family: inherit; text-align: center; outline: none;
-          user-select: text; -webkit-user-select: text; }
-  input:focus { border-color: #ffd166; }
-  input::placeholder { color: rgba(244,241,222,.4); }
-  #will { font-family: "Gowun Batang", serif; margin-top: 8px; }
-  .row { display: flex; gap: 8px; width: 100%; max-width: 270px; margin-top: 10px; }
-  button { flex: 1; padding: 12px 8px; border-radius: 10px; border: 0; font-size: 15px; font-weight: 600; font-family: inherit; cursor: pointer;
-           background: #ffd166; color: #1b2145; }
+
+  .panel { position: absolute; inset: 0; display: flex; flex-direction: column; overflow-y: auto; padding: 24px 26px;
+           text-align: center; background: rgba(6, 8, 20, .5); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+           opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility .35s; }
+  .panel.on { opacity: 1; visibility: visible; }
+  .inner { margin: auto 0; display: flex; flex-direction: column; align-items: center; width: 100%;
+           transform: translateY(14px); transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+  .panel.on .inner { transform: none; }
+  #pDead { background: linear-gradient(to bottom, rgba(6,8,20,.25), rgba(6,8,20,.72) 30%, rgba(6,8,20,.8)); }
+
+  .eyebrow { font-size: 11px; letter-spacing: .45em; opacity: .5; margin-bottom: 10px; text-indent: .45em; }
+  h1 { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 44px; letter-spacing: .14em; margin: 0 0 10px; text-indent: .14em;
+       text-shadow: 0 0 24px rgba(255,209,102,.25); }
+  .sub { font-family: "Gowun Batang", serif; font-size: 14px; line-height: 1.75; opacity: .78; margin: 0 0 24px; }
+  .big { font-size: 60px; font-weight: 200; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .big small { font-size: 20px; opacity: .55; margin-left: 3px; }
+  .note { font-size: 12px; opacity: .6; min-height: 17px; margin: 8px 0 10px; }
+  .note.hot { color: #ffd166; opacity: 1; letter-spacing: .08em; }
+  .chips { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-bottom: 8px; }
+  .chips span { font-size: 11.5px; padding: 4px 9px; border-radius: 99px; background: rgba(255,255,255,.07); opacity: .85; }
+  .chips b { color: #ffd166; font-weight: 600; margin-left: 3px; }
+  .soul { font-family: "Gowun Batang", serif; font-size: 13px; opacity: .72; min-height: 19px; margin: 4px 0 14px; }
+  input { width: 100%; max-width: 280px; padding: 12px 14px; border-radius: 11px; border: 1px solid rgba(244,241,222,.24);
+          background: rgba(255,255,255,.06); color: #f4f1de; font-size: 15px; font-family: inherit; text-align: center; outline: none;
+          user-select: text; -webkit-user-select: text; transition: border-color .2s, background .2s; }
+  input:focus { border-color: #ffd166; background: rgba(255,255,255,.09); }
+  input::placeholder { color: rgba(244,241,222,.38); }
+  #will { font-family: "Gowun Batang", serif; font-size: 16px; }
+  .by { font-size: 11px; opacity: .45; margin-top: 6px; }
+  .row { display: flex; gap: 8px; width: 100%; max-width: 280px; margin-top: 12px; }
+  button { flex: 1; padding: 13px 8px; border-radius: 11px; border: 0; font-size: 15px; font-weight: 600; font-family: inherit; cursor: pointer;
+           background: #ffd166; color: #1b2145; transition: transform .08s, opacity .2s; }
   button.ghost { background: rgba(255,255,255,.1); color: #f4f1de; }
   button:disabled { opacity: .45; cursor: default; }
-  button:active:not(:disabled) { transform: scale(.97); }
-  .rank { width: 100%; max-width: 290px; margin-top: 22px; text-align: left; }
-  .rank h2 { font-size: 11px; font-weight: 600; letter-spacing: .3em; opacity: .5; margin: 0 0 8px; text-align: center; }
+  button:active:not(:disabled) { transform: scale(.96); }
+  .tiny { font-size: 11px; opacity: .45; margin-top: 12px; }
+  .tiny a { color: inherit; text-decoration: underline; cursor: pointer; }
+  .stat { font-size: 11.5px; opacity: .5; margin-top: 14px; min-height: 16px; }
+  .rank { width: 100%; max-width: 300px; margin-top: 18px; text-align: left; }
+  .rank h2 { font-size: 11px; font-weight: 600; letter-spacing: .32em; opacity: .5; margin: 0 0 6px; text-align: center; }
   .rank ol { list-style: none; margin: 0; padding: 0; }
   .rank li { display: grid; grid-template-columns: 22px 1fr auto; gap: 0 6px; padding: 7px 0; border-top: 1px solid rgba(244,241,222,.1); font-size: 14px; }
+  .rank li:first-child .no { color: #ffd166; opacity: 1; }
   .rank li.me .nm { color: #ffd166; }
   .rank .no { opacity: .5; font-variant-numeric: tabular-nums; }
   .rank .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
   .rank .ht { font-variant-numeric: tabular-nums; opacity: .85; }
   .rank .wl { grid-column: 2 / 4; font-family: "Gowun Batang", serif; font-size: 13px; opacity: .7; margin-top: 2px; word-break: break-all; }
   .rank .empty { text-align: center; font-size: 13px; opacity: .5; padding: 10px 0; display: block; }
-  .hint { font-size: 12px; opacity: .45; margin-top: 16px; }
+  .how { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
+  .how span { font-size: 11px; opacity: .6; padding: 5px 9px; border: 1px solid rgba(244,241,222,.14); border-radius: 8px; }
+  .how b { color: #ffd166; font-weight: 600; margin-right: 3px; }
+  .ptitle { font-family: "Gowun Batang", serif; font-size: 26px; margin: 0 0 6px; letter-spacing: .1em; }
+
+  .hbtn { position: absolute; top: max(10px, env(safe-area-inset-top)); width: 38px; height: 38px; border-radius: 50%; padding: 0; flex: none;
+          background: rgba(255,255,255,.07); color: #f4f1de; opacity: .6; display: flex; align-items: center; justify-content: center; z-index: 5; }
+  .hbtn:hover { opacity: .9; }
+  .hbtn svg { width: 17px; height: 17px; }
+  #bPause { left: 10px; display: none; }
+  #bSound { right: 10px; }
+  body[data-state="play"] #bPause { display: flex; }
+  #bSound .off { display: none; }
+  #bSound.muted .on { display: none; }
+  #bSound.muted .off { display: inline; }
 </style>
 </head>
-<body>
+<body data-state="menu">
 <div id="stage">
   <canvas id="c"></canvas>
 
-  <div class="panel on" id="pStart">
+  <button class="hbtn" id="bPause" aria-label="일시정지">
+    <svg viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg>
+  </button>
+  <button class="hbtn" id="bSound" aria-label="소리">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2.5 6h2.5l3.5-3v10l-3.5-3H2.5z" fill="currentColor"/>
+      <path class="on" d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.5a6.3 6.3 0 0 1 0 9"/>
+      <path class="off" d="M11 6l4 4M15 6l-4 4"/>
+    </svg>
+  </button>
+
+  <div class="panel on" id="pStart"><div class="inner">
+    <div class="eyebrow">끝없는 하늘로</div>
     <h1>유언비행</h1>
     <p class="sub">하늘로 오르다 떨어지면,<br>그 자리에 한마디를 남깁니다.</p>
     <input id="name" maxlength="12" placeholder="닉네임" autocomplete="off" spellcheck="false">
     <div class="row"><button id="bStart">날아오르기</button></div>
+    <div class="how">
+      <span><b>끌기 · ← →</b>피하기</span>
+      <span><b>스치기</b>날개 충전</span>
+      <span><b>날개</b>한 번 버팀</span>
+    </div>
+    <div class="stat" id="gStat"></div>
     <div class="rank" id="rank1"></div>
-    <div class="hint">좌우로 끌거나 ← → 키로 피하세요</div>
-  </div>
+  </div></div>
 
-  <div class="panel" id="pDead">
+  <div class="panel" id="pDead"><div class="inner">
     <div class="big"><span id="dH">0</span><small>m</small></div>
     <div class="note" id="dNote"></div>
+    <div class="chips" id="dChips"></div>
+    <div class="soul" id="dSoul"></div>
     <div id="dForm" style="width:100%;display:flex;flex-direction:column;align-items:center">
-      <input id="name2" maxlength="12" placeholder="닉네임" autocomplete="off" spellcheck="false">
       <input id="will" maxlength="30" placeholder="마지막 한마디 (30자)" autocomplete="off" spellcheck="false">
+      <div class="by" id="dBy"></div>
     </div>
     <div class="row">
       <button id="bWill">유언 남기기</button>
       <button id="bAgain" class="ghost">다시 날기</button>
     </div>
+    <div class="tiny"><a id="bMenu">닉네임 바꾸기</a> · Space 다시 날기</div>
     <div class="rank" id="rank2"></div>
-  </div>
+  </div></div>
+
+  <div class="panel" id="pPause"><div class="inner">
+    <h2 class="ptitle">잠시 멈춤</h2>
+    <div class="note" id="pAlt"></div>
+    <div class="row"><button id="bResume">계속하기</button><button id="bQuit" class="ghost">그만두기</button></div>
+  </div></div>
 </div>
 
 <script>
@@ -82,13 +142,18 @@
 'use strict';
 const API = 'https://script.google.com/macros/s/AKfycbwlAZNkaZziEC_-H_s_Z5g80OYoBQTlnG4Mo4bqukuFY-CxmxZviGu_B_8ENNAWOF4M/exec';
 
-// ───────── 기본 상수 ─────────
-const W = 360, PXM = 20, DT = 1 / 120, R = 6, SEED = 20261213;
+// ═════════ 기본 ═════════
+const W = 360, PXM = 20, DT = 1 / 120, R = 6, SEED = 4242, MAXV = 1100, HITSLACK = 1.5;
+const GRAZE = 13, CLOSE = 5;
 const $ = id => document.getElementById(id);
 const cv = $('c'), ctx = cv.getContext('2d'), stage = $('stage');
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
-const speed = m => 240 + 280 * (1 - Math.exp(-m / 3000));   // 서버의 maxHeight_와 같은 곡선
+const smooth = t => t * t * (3 - 2 * t);
+const band = (m, a, b, f) => smooth(clamp((m - a + f) / f, 0, 1)) * smooth(clamp((b + f - m) / f, 0, 1));
+const speed = m => 250 + 300 * (1 - Math.exp(-m / 2500));   // 서버 speed_와 같아야 한다
+const diff = m => 1 - Math.exp(-m / 2500);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -97,135 +162,257 @@ function mulberry32(a) {
   return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
     t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 }
+const haptic = p => { if (/bot|auto/.test(location.hash)) return; try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+const BOT = /bot|auto/.test(location.hash), FAST = /bot/.test(location.hash);   // #auto: 실제 속도로 자동 조종
+const WARP = +((location.hash.match(/warp=(\d+)/) || [])[1] || 0);
+const DEV = BOT || WARP > 0;                     // 검증용 모드: 기록을 남기지 않는다
 
-// ───────── 화면 크기 ─────────
-let H = 640, scale = 1, PY = 470;
+// ═════════ 화면 ═════════
+let H = 640, scale = 1, PY = 480, dpr = 1, vignette = null;
 function resize() {
   const iw = innerWidth, ih = innerHeight;
-  H = clamp(ih / (iw / W), 600, 800);
+  H = clamp(ih / (iw / W), 600, 820);
   scale = Math.min(iw / W, ih / H);
-  const dpr = Math.min(devicePixelRatio || 1, 3);
+  dpr = Math.min(devicePixelRatio || 1, 2.5);
   cv.width = Math.round(W * scale * dpr); cv.height = Math.round(H * scale * dpr);
   cv.style.width = stage.style.width = W * scale + 'px';
   cv.style.height = stage.style.height = H * scale + 'px';
   ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
-  PY = H - 170;
+  PY = H - 160;
+  vignette = canvas(180, Math.round(H / 2), (g, w, h) => {
+    const r = g.createRadialGradient(w / 2, h * .45, h * .25, w / 2, h * .5, h * .8);
+    r.addColorStop(0, 'rgba(0,0,0,0)'); r.addColorStop(1, 'rgba(0,0,0,.5)'); g.fillStyle = r; g.fillRect(0, 0, w, h); });
 }
+function canvas(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return c; }
+function glow(col, inner = .9) {
+  return canvas(128, 128, (g, s) => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    r.addColorStop(0, `rgba(${col},${inner})`); r.addColorStop(.22, `rgba(${col},${inner * .38})`); r.addColorStop(1, `rgba(${col},0)`);
+    g.fillStyle = r; g.fillRect(0, 0, s, s); });
+}
+const GLOW = { gold: glow('255,205,110'), white: glow('235,240,255'), red: glow('255,100,100'), warm: glow('255,170,120', .6),
+  teal: glow('90,255,200', .5), violet: glow('170,110,255', .5), rose: glow('255,110,170', .45) };
+const CLOUDS = [0, 1, 2].map(i => canvas(240, 120, (g, w, h) => {
+  const r = mulberry32(i * 31 + 7);
+  for (let k = 0; k < 11; k++) {
+    const x = 40 + r() * 160, y = 50 + r() * 30 - Math.abs(x - 120) * .12, rad = 26 + r() * 30;
+    const gr = g.createRadialGradient(x, y, 0, x, y, rad);
+    gr.addColorStop(0, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+  }
+}));
+const PLANET = canvas(260, 260, g => {
+  const b = g.createRadialGradient(100, 96, 10, 130, 130, 92);
+  b.addColorStop(0, '#6d6aa8'); b.addColorStop(.6, '#3b3a72'); b.addColorStop(1, '#16152e');
+  g.fillStyle = b; g.beginPath(); g.arc(130, 130, 90, 0, 6.29); g.fill();
+  g.globalAlpha = .18; g.fillStyle = '#fff';
+  for (let i = 0; i < 4; i++) { g.fillRect(40, 100 + i * 22, 180, 5 + i); }
+  g.globalCompositeOperation = 'destination-in'; g.globalAlpha = 1; g.beginPath(); g.arc(130, 130, 90, 0, 6.29); g.fill();
+  g.globalCompositeOperation = 'source-over';
+  g.strokeStyle = 'rgba(220,210,255,.35)'; g.lineWidth = 3;
+  g.beginPath(); g.ellipse(130, 130, 128, 26, -.35, Math.PI * .05, Math.PI * .95, true); g.stroke();
+});
 addEventListener('resize', resize); resize();
 
-// ───────── 상태 ─────────
-let state = 'menu';            // menu | play | dead
-let T = 0, alt = 0, px = W / 2, tx = W / 2;
-let obs = [], mets = [], parts = [], trail = [];
-let rng, genY, lane, laneY;
-let shake = 0, toast = null, zoneIdx = 0, flash = 0;
-let best = +store.get('yb_best', 0) || 0, runBest = best;
-let top = [], wills = [], runWills = [], loaded = false;
-let tokenP = null, posted = false, deadH = 0, deadX = 0, deadAt = 0;
-let keyDir = 0;
+// ═════════ 소리 (모두 즉석 합성) ═════════
+const sfx = (() => {
+  let ac = null, master = null, windG = null, windF = null, noiseBuf = null;
+  let muted = store.get('yb2_mute', '0') === '1';
+  function init() {
+    if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+    try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+    master = ac.createGain(); master.gain.value = muted ? 0 : .8; master.connect(ac.destination);
+    const len = ac.sampleRate * 2; noiseBuf = ac.createBuffer(1, len, ac.sampleRate);
+    const d = noiseBuf.getChannelData(0); let b = 0;
+    for (let i = 0; i < len; i++) { b = b * .97 + (Math.random() * 2 - 1) * .03; d[i] = b * 3.2; }
+    const src = ac.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+    windF = ac.createBiquadFilter(); windF.type = 'bandpass'; windF.frequency.value = 400; windF.Q.value = .7;
+    windG = ac.createGain(); windG.gain.value = 0;
+    src.connect(windF).connect(windG).connect(master); src.start();
+  }
+  function tone(f, dur, type = 'sine', vol = .2, when = 0, to = 0) {
+    if (!ac || muted) return;
+    const t = ac.currentTime + when, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g).connect(master); o.start(t); o.stop(t + dur + .05);
+  }
+  function hiss(dur, vol, f, type = 'highpass') {
+    if (!ac || muted) return;
+    const t = ac.currentTime, s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = noiseBuf; fl.type = type; fl.frequency.value = f;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    s.connect(fl).connect(g).connect(master); s.start(t, Math.random()); s.stop(t + dur + .05);
+  }
+  const PENTA = [0, 2, 4, 7, 9], st = s => Math.pow(2, s / 12);
+  return {
+    init,
+    get muted() { return muted; },
+    toggle() { muted = !muted; store.set('yb2_mute', muted ? '1' : '0');
+      if (master) master.gain.setTargetAtTime(muted ? 0 : .8, ac.currentTime, .05); return muted; },
+    wind(l) { if (windG) { windG.gain.setTargetAtTime(l * .22, ac.currentTime, .25); windF.frequency.setTargetAtTime(260 + l * 1100, ac.currentTime, .3); } },
+    graze(c, close) { const n = Math.min(c - 1, 14), f = 523.25 * st(PENTA[n % 5] + 12 * Math.floor(n / 5));
+      tone(f, .28, 'triangle', .12); if (close) { tone(f * 2, .4, 'sine', .07, .035); hiss(.18, .05, 5000); } },
+    wing() { [0, 4, 7, 12].forEach((s, i) => tone(659 * st(s), .6, 'sine', .09, i * .06)); },
+    shatter() { hiss(.4, .3, 2600); tone(440, .55, 'triangle', .16, 0, 110); },
+    death() { tone(150, 1, 'sine', .4, 0, 34); hiss(.6, .35, 700, 'lowpass'); tone(80, .5, 'square', .05, 0, 30); },
+    bell() { const f = [784, 880, 988, 1175][Math.random() * 4 | 0]; tone(f, 1.6, 'sine', .045); tone(f * 2.76, .7, 'sine', .012); },
+    zone() { [0, 7, 12, 16].forEach((s, i) => tone(392 * st(s), 2, 'sine', .06, i * .14)); },
+    best() { [0, 4, 7, 11, 14].forEach((s, i) => tone(523 * st(s), .7, 'triangle', .07, i * .07)); },
+    pass() { tone(660, .5, 'sine', .06); tone(990, .6, 'sine', .04, .08); },
+    start() { tone(262, .5, 'sine', .12, 0, 523); tone(392, .6, 'sine', .06, .05, 784); },
+    warn() { tone(1400, .07, 'square', .025); },
+    tick() { tone(880, .09, 'sine', .07); },
+    suspend(on) { if (ac) { try { on ? ac.suspend() : ac.resume(); } catch (e) {} } }
+  };
+})();
+
+// ═════════ 상태 ═════════
+let state = 'menu';            // menu | play | pause | count | dead
+let T = 0, alt = 0, px = W / 2, tx = W / 2, vx = 0, steps = 0;
+let obs = [], mets = [], parts = [], pops = [], trail = [], toasts = [];
+let rng, genY, lane, laneY, nextRest;
+let shake = 0, flash = 0, flashCol = '255,255,255', slow = 0, tScale = 1, hudPulse = 0, countT = 0;
+let zoneIdx = 0, wing = false, gauge = 0, inv = 0, combo = 0, lastGraze = -9, wingT = -9;
+let runSt = { graze: 0, close: 0, wills: 0, saved: 0 };
+let best = +store.get('yb2_best', 0) || 0, runBest = best, passedBest = false, passedRank = new Set();
+let ranks = [], wills = [], deaths = {}, flights = 0, loaded = false;
+let runWills = [], wi = 0, ghost = null, ghostRec = [];
+let tokenP = null, deathP = null, deadH = 0, deadX = 0, deadAt = 0, willSent = false, soul = 0;
+let keyDir = 0, lastHundred = 0;
 const keys = {};
+const setState = s => { state = s; document.body.dataset.state = s; };
 
-const ZONES = [[0, '지상'], [300, '구름 위'], [1000, '성층권'], [2000, '오로라'], [3500, '우주의 문턱'], [6000, '별들 사이']];
-const SKY = [ // [고도 m, 위쪽 색, 아래쪽 색]
-  [0,    [38, 46, 92],  [108, 92, 148]],
-  [300,  [26, 40, 84],  [58, 84, 140]],
-  [1000, [16, 26, 62],  [28, 52, 104]],
-  [2000, [10, 22, 48],  [18, 62, 78]],
-  [3500, [7, 9, 24],    [20, 22, 52]],
-  [6000, [3, 4, 10],    [9, 10, 24]]
+const ZONES = [[0, '지상', '바람이 분다'], [250, '구름바다', '발아래가 하얗다'], [900, '성층권', '공기가 얇아진다'],
+  [1800, '오로라', '하늘이 일렁인다'], [3200, '우주의 문턱', '소리가 멀어진다'], [5500, '별들 사이', '아무도 없는 것 같지만'],
+  [9000, '끝', '여기까지 온 사람은 드물다']];
+const SKY = [
+  [0,    [40, 46, 98],  [132, 100, 150]],
+  [250,  [30, 46, 96],  [78, 104, 160]],
+  [900,  [16, 26, 66],  [32, 58, 112]],
+  [1800, [8, 20, 46],   [16, 66, 80]],
+  [3200, [6, 8, 22],    [20, 20, 52]],
+  [5500, [5, 3, 16],    [30, 10, 44]],
+  [9000, [2, 2, 6],     [10, 8, 16]]
 ];
-const stars = Array.from({ length: 80 }, (_, i) => { const r = mulberry32(i * 977 + 5);
-  return { x: r() * W, y: r() * 900, z: .04 + r() * .22, s: .5 + r() * 1.3 }; });
-const dust = Array.from({ length: 14 }, (_, i) => { const r = mulberry32(i * 131 + 9);
-  return { x: r() * W, y: r() * 900, z: .7 + r() * .7, l: 14 + r() * 26 }; });
+const OBC = ['244,241,222', '250,247,236', '232,240,255', '220,252,238', '236,230,255', '255,230,242', '255,255,255'];
 
-// ───────── 코스 생성 (모든 플레이어가 같은 하늘을 난다) ─────────
-function resetCourse() { rng = mulberry32(SEED); genY = 640; lane = W / 2; laneY = 0; obs = []; mets = []; }
+const stars = Array.from({ length: 120 }, (_, i) => { const r = mulberry32(i * 977 + 5);
+  return { x: r() * W, y: r(), z: .03 + r() * .2, s: .6 + r() * 1.3, tw: r() * 6.28, b: r() < .08 }; });
+const dust = Array.from({ length: 18 }, (_, i) => { const r = mulberry32(i * 131 + 9);
+  return { x: r() * W, y: r(), z: .8 + r() * .8, l: 14 + r() * 26 }; });
+const cloudL = Array.from({ length: 12 }, (_, i) => { const r = mulberry32(i * 71 + 3);
+  return { x: r() * W - 60, y: r(), z: .35 + r() * .9, sp: i % 3, s: .7 + r() * .8, front: i < 3 }; });
+const city = (() => { const r = mulberry32(99), b = []; let x = -6;
+  while (x < W + 6) { const w = 16 + r() * 26, h = 16 + r() * 58, win = [];
+    for (let yy = 6; yy < h - 4; yy += 7) for (let xx = 4; xx < w - 4; xx += 6) if (r() < .22) win.push([xx, yy]);
+    b.push({ x, w, h, win }); x += w + r() * 3; }
+  return b; })();
+
+// ═════════ 코스 (모든 플레이어가 같은 하늘을 난다) ═════════
+function resetCourse() { rng = mulberry32(SEED); genY = 560; lane = W / 2; laneY = 0; nextRest = 3000; obs = []; mets = []; }
 function pick(list) { let s = 0; for (const [, w] of list) s += w; let r = rng() * s;
   for (const [k, w] of list) { if ((r -= w) < 0) return k; } return list[0][0]; }
+function addGate(y, gx, gap, o = {}) {
+  const h = o.h || 16;
+  obs.push(Object.assign({ t: 'gate', y, y0: y, y1: y + h, h, gx0: gx, gap, amp: 0, w: 0, ph: 0, ga: 0, gw: 0, gp: 0, minD: 99 }, o, { h }));
+}
 function makeRow() {
-  const m = genY / PXM, d = 1 - Math.exp(-m / 2500), v = speed(m);
-  const opts = [['gate', 3]];
-  if (m > 120) opts.push(['box', 2]);
-  if (m > 400) opts.push(['mgate', 2]);
-  if (m > 800) opts.push(['spin', 1.5]);
-  if (m > 1300) opts.push(['twin', 1.5]);
-  const type = pick(opts);
-  let y = genY, extra = 0;
-  if (type === 'gate' || type === 'mgate') {
-    const moving = type === 'mgate';
-    const gap = lerp(140, 82, d) + (moving ? 14 : 0);
-    const amp = moving ? lerp(28, 66, d) : 0;
-    const reach = (y - laneY) / v * 330;
-    const lo = gap / 2 + 12 + amp, hi = W - gap / 2 - 12 - amp;
-    const gx = clamp(lane + (rng() * 2 - 1) * reach, lo, hi);
-    obs.push({ t: 'gate', y, gx0: gx, gap, amp, w: lerp(1.2, 2.3, d), ph: rng() * 6.28, h: 16 });
-    lane = gx; laneY = y;
-  } else if (type === 'box') {
-    obs.push({ t: 'box', y, bw: lerp(70, 128, d), w: lerp(1.5, 2.9, d) * (rng() < .5 ? -1 : 1), ph: rng() * 6.28, h: 18 });
-  } else if (type === 'twin') {
-    obs.push({ t: 'twin', y, bw: lerp(70, 94, d), w: lerp(1.6, 2.6, d), ph: rng() * 6.28, h: 18 });
-  } else {
-    const L = lerp(58, 96, d);
-    y += L * .9; extra = L * 1.8 + 70;
-    obs.push({ t: 'spin', y, cx: 95 + rng() * 170, L, w: lerp(1.5, 2.7, d) * (rng() < .5 ? -1 : 1), ph: rng() * 6.28 });
+  const m = genY / PXM, d = diff(m), v = speed(m);
+  if (genY >= nextRest) {                                    // 쉼 구간: 숨 돌리고 유언을 읽는 시간
+    genY += lerp(560, 760, d); nextRest = genY + 2300 + rng() * 1700; return;
   }
-  if (m > 250 && rng() < .12 + .3 * d)
-    obs.push({ t: 'met', y: y + 60, off: (rng() * 2 - 1) * 34, vy: 110 + rng() * 150, r: 9 + rng() * 5 });
-  genY += lerp(300, 178, d) * (.85 + rng() * .3) + extra;
+  const opts = [['gate', 3 - d]];
+  if (m > 100) opts.push(['box', 2]);
+  if (m > 380) opts.push(['mgate', 2]);
+  if (m > 650) opts.push(['shutter', 1.4]);
+  if (m > 800) opts.push(['spin', 1.5]);
+  if (m > 1000) opts.push(['snake', 1.1]);
+  if (m > 1250) opts.push(['orbit', 1.4]);
+  if (m > 1700) opts.push(['twin', 1.3]);
+  if (m > 2600) opts.push(['cross', 1.1]);
+  const type = pick(opts);
+  let y = genY, ext = 0;
+  const place = half => { const r = (y - laneY) / v * 330; return clamp(lane + (rng() * 2 - 1) * r, half + 12, W - half - 12); };
+  const sgn = () => rng() < .5 ? -1 : 1;
+  switch (type) {
+    case 'gate': { const gap = lerp(140, 84, d), gx = place(gap / 2); addGate(y, gx, gap); lane = gx; laneY = y; break; }
+    case 'mgate': { const gap = lerp(150, 96, d), amp = lerp(28, 66, d), gx = place(gap / 2 + amp);
+      addGate(y, gx, gap, { amp, w: lerp(1.2, 2.3, d) * sgn(), ph: rng() * 6.28, kind: 'm' }); lane = gx; laneY = y; break; }
+    case 'shutter': { const gmin = lerp(66, 50, d), ga = lerp(70, 86, d), gx = place(gmin / 2 + 10);
+      addGate(y, gx, gmin, { ga, gw: lerp(1.8, 2.8, d), gp: rng() * 6.28, kind: 's', h: 18 }); lane = gx; laneY = y; break; }
+    case 'snake': { const n = 4 + Math.floor(d * 3), sp = lerp(128, 98, d), gap = lerp(120, 92, d), A = lerp(34, 58, d);
+      const ph = rng() * 6.28, f = .8 + rng() * .5, c0 = place(gap / 2 + A);
+      for (let i = 0; i < n; i++) { const yy = y + i * sp, gx = clamp(c0 + A * Math.sin(ph + i * f), gap / 2 + 10, W - gap / 2 - 10);
+        addGate(yy, gx, gap, { h: 10, kind: 'n' }); lane = gx; laneY = yy; }
+      ext = (n - 1) * sp; break; }
+    case 'box': obs.push({ t: 'box', y, y0: y, y1: y + 18, h: 18, bw: lerp(70, 128, d), w: lerp(1.5, 2.9, d) * sgn(), ph: rng() * 6.28, minD: 99 }); break;
+    case 'twin': obs.push({ t: 'twin', y, y0: y, y1: y + 18, h: 18, bw: lerp(70, 94, d), w: lerp(1.6, 2.6, d), ph: rng() * 6.28, minD: 99 }); break;
+    case 'spin': case 'cross': { const cr = type === 'cross', L = cr ? lerp(48, 66, d) : lerp(58, 96, d); y += L;
+      obs.push({ t: 'spin', y, y0: y - L, y1: y + L, cx: cr ? 110 + rng() * 140 : 95 + rng() * 170, L,
+        w: (cr ? lerp(1.2, 2, d) : lerp(1.5, 2.7, d)) * sgn(), ph: rng() * 6.28, n: cr ? 2 : 1, minD: 99 });
+      ext = L + 40; break; }
+    case 'orbit': { const r = lerp(46, 62, d), k = d > .45 ? 3 : 2, br = 9; y += r + br;
+      obs.push({ t: 'orbit', y, y0: y - r - br, y1: y + r + br, cx: 110 + rng() * 140, r, br, k, w: lerp(1.4, 2.3, d) * sgn(), ph: rng() * 6.28, minD: 99 });
+      ext = r + br + 40; break; }
+  }
+  if (m > 250 && type !== 'snake' && rng() < .1 + .28 * d)
+    obs.push({ t: 'met', y: y + 60, y0: y + 60, y1: y + 60, off: (rng() * 2 - 1) * 34, vy: 110 + rng() * 150, r: 9 + rng() * 5 });
+  genY = y + ext + lerp(300, 175, d) * (.85 + rng() * .3);
 }
 
-// ───────── 충돌 ─────────
-let HR = R;   // 판정 반지름 (봇은 계획할 때만 여유를 둔다)
-const hitRect = (x0, y0, x1, y1) => { const dx = px - clamp(px, x0, x1), dy = alt - clamp(alt, y0, y1); return dx * dx + dy * dy < HR * HR; };
-function hitSeg(ax, ay, bx, by, th) {
-  const vx = bx - ax, vy = by - ay, t = clamp(((px - ax) * vx + (alt - ay) * vy) / (vx * vx + vy * vy), 0, 1);
-  const dx = px - (ax + vx * t), dy = alt - (ay + vy * t); return dx * dx + dy * dy < (HR + th) * (HR + th);
+// ═════════ 거리·충돌 ═════════
+let HR = R;
+function dRect(x0, y0, x1, y1) { const dx = Math.max(x0 - px, 0, px - x1), dy = Math.max(y0 - alt, 0, alt - y1); return Math.hypot(dx, dy) - HR; }
+function dSeg(ax, ay, bx, by, th) {
+  const vx_ = bx - ax, vy_ = by - ay, t = clamp(((px - ax) * vx_ + (alt - ay) * vy_) / (vx_ * vx_ + vy_ * vy_), 0, 1);
+  return Math.hypot(px - (ax + vx_ * t), alt - (ay + vy_ * t)) - HR - th;
 }
+const dCirc = (cx, cy, r) => Math.hypot(px - cx, alt - cy) - HR - r;
 const gateX = o => o.gx0 + o.amp * Math.sin(o.w * T + o.ph);
+const gapOf = o => o.gap + (o.ga ? o.ga * (.5 + .5 * Math.sin(o.gw * T + o.gp)) : 0);
 const boxX = o => o.bw / 2 + (W - o.bw) * (.5 + .5 * Math.sin(o.w * T + o.ph));
 const twinX = o => o.bw / 2 + (W / 2 - o.bw) * (.5 + .5 * Math.sin(o.w * T + o.ph));
-function collide() {
-  for (const o of obs) {
-    if (o.y > alt + 140) break;
-    if (o.y < alt - 140) continue;
-    if (o.t === 'gate') { const g = gateX(o);
-      if (hitRect(-50, o.y, g - o.gap / 2, o.y + o.h) || hitRect(g + o.gap / 2, o.y, W + 50, o.y + o.h)) return true;
-    } else if (o.t === 'box') { const c = boxX(o);
-      if (hitRect(c - o.bw / 2, o.y, c + o.bw / 2, o.y + o.h)) return true;
-    } else if (o.t === 'twin') { const c = twinX(o);
-      if (hitRect(c - o.bw / 2, o.y, c + o.bw / 2, o.y + o.h) || hitRect(W - c - o.bw / 2, o.y, W - c + o.bw / 2, o.y + o.h)) return true;
-    } else if (o.t === 'spin') { const a = o.w * T + o.ph, cx = Math.cos(a) * o.L, sy = Math.sin(a) * o.L;
-      if (hitSeg(o.cx - cx, o.y - sy, o.cx + cx, o.y + sy, 5)) return true;
-    }
+function spinEnds(o, i) { const a = o.w * T + o.ph + i * Math.PI / 2; return [Math.cos(a) * o.L, Math.sin(a) * o.L]; }
+function orbitPos(o, i) { const a = o.w * T + o.ph + i * 6.2832 / o.k; return [o.cx + Math.cos(a) * o.r, o.y + Math.sin(a) * o.r]; }
+function obsDist(o) {
+  switch (o.t) {
+    case 'gate': { const g = gateX(o), hf = gapOf(o) / 2; return Math.min(dRect(-80, o.y, g - hf, o.y + o.h), dRect(g + hf, o.y, W + 80, o.y + o.h)); }
+    case 'box': { const c = boxX(o); return dRect(c - o.bw / 2, o.y, c + o.bw / 2, o.y + o.h); }
+    case 'twin': { const c = twinX(o); return Math.min(dRect(c - o.bw / 2, o.y, c + o.bw / 2, o.y + o.h), dRect(W - c - o.bw / 2, o.y, W - c + o.bw / 2, o.y + o.h)); }
+    case 'spin': { let b = 1e9; for (let i = 0; i < o.n; i++) { const [cx, sy] = spinEnds(o, i); b = Math.min(b, dSeg(o.cx - cx, o.y - sy, o.cx + cx, o.y + sy, 5)); } return b; }
+    case 'orbit': { let b = 1e9; for (let i = 0; i < o.k; i++) { const [x, y] = orbitPos(o, i); b = Math.min(b, dCirc(x, y, o.br)); } return b; }
   }
-  for (const k of mets) if (k.live) { const dx = px - k.x, dy = alt - (k.y - k.vy * metAhead); if (dx * dx + dy * dy < (HR + k.r - 1) * (HR + k.r - 1)) return true; }
+  return 1e9;
+}
+let metAhead = 0;
+function anyHit() {   // 봇의 계획용
+  for (const o of obs) { if (o.t === 'met' || alt < o.y0 - 40 || alt > o.y1 + 40) continue; if (obsDist(o) < 0) return true; }
+  for (const k of mets) if (k.live && !k.gone && dCirc(k.x, k.y - k.vy * metAhead, k.r - 1) < 0) return true;
   return false;
 }
 
-// ───────── 자동 조종 (주소 끝에 #bot — 코스 검증용, 기록은 남기지 않는다) ─────────
-const BOT = location.hash === '#bot';
-let metAhead = 0, botTick = 0;
-function botSteer() {   // 격자 위 도달 가능성 탐색: 가장 오래 살아남는 칸으로 향한다
+// ═════════ 자동 조종 (#bot — 코스가 통과 가능한지 검증용) ═════════
+let botTick = 0;
+function botSteer() {
   if (botTick++ % 4) return;
-  const s0 = [T, alt, px], CW = 12, NC = Math.floor((W - 16) / CW) + 1, K = 54, RCH = 3;
-  const free = []; HR = R + 7;
+  const s0 = [T, alt, px], CW = 12, NC = Math.floor((W - 16) / CW) + 1, K = 54, RCH = 3, free = [];
+  HR = R + 7;
   for (let k = 1; k <= K; k++) {
     for (let q = 0; q < 4; q++) { T += DT; alt += speed(alt / PXM) * DT; }
     while (genY < alt + 200) makeRow();
     metAhead = k * 4 * DT;
     const row = new Uint8Array(NC);
-    for (let i = 0; i < NC; i++) { px = 8 + i * CW; row[i] = collide() ? 0 : 1; }
+    for (let i = 0; i < NC; i++) { px = 8 + i * CW; row[i] = anyHit() ? 0 : 1; }
     free.push(row);
   }
   [T, alt, px] = s0; metAhead = 0; HR = R;
-  for (let k = 0; k < K - 1; k++) for (let i = 0; i < NC; i++) free[k][i] &= free[k + 1][i];   // 샘플 사이 충돌을 막는 여유
+  for (let k = 0; k < K - 1; k++) for (let i = 0; i < NC; i++) free[k][i] &= free[k + 1][i];
   let depth = new Uint8Array(NC);
   for (let k = K - 1; k >= 0; k--) {
     const nd = new Uint8Array(NC);
-    for (let i = 0; i < NC; i++) { if (!free[k][i]) continue; let m = 0;
-      for (let j = Math.max(0, i - RCH); j <= Math.min(NC - 1, i + RCH); j++) if (depth[j] > m) m = depth[j];
-      nd[i] = 1 + m; }
+    for (let i = 0; i < NC; i++) { if (!free[k][i]) continue; let mx = 0;
+      for (let j = Math.max(0, i - RCH); j <= Math.min(NC - 1, i + RCH); j++) if (depth[j] > mx) mx = depth[j];
+      nd[i] = 1 + mx; }
     depth = nd;
   }
   const ci = clamp(Math.round((px - 8) / CW), 0, NC - 1);
@@ -235,196 +422,532 @@ function botSteer() {   // 격자 위 도달 가능성 탐색: 가장 오래 살
   tx = 8 + bi * CW;
 }
 
-// ───────── 한 스텝 ─────────
+// ═════════ 효과 ═════════
+function burst(x, wy, n, col, spd = 260, life = .8, opt = {}) {
+  for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = spd * (.25 + Math.random() * .75);
+    parts.push({ x, y: wy, vx: Math.cos(a) * s, vy: Math.sin(a) * s + (opt.up || 0), life: life * (.5 + Math.random() * .7), t: 0,
+      sz: opt.sz || (1.5 + Math.random() * 2), col, g: opt.g == null ? 380 : opt.g, glow: !!opt.glow, shard: !!opt.shard, rot: Math.random() * 6 }); }
+}
+function pop(s, col = '255,209,102', size = 15) { if (pops.length > 2) pops.shift(); pops.push({ s, col, size, x: px, y: PY - 22, t0: performance.now() }); }
+function toast(s, sub = '', kind = 'ev') { const now = performance.now();
+  if (kind === 'ev') toasts = toasts.filter(t => t.kind !== 'ev');
+  toasts.push({ s, sub, kind, t0: now, dur: kind === 'zone' ? 2600 : 2000 }); }
+
+// ═════════ 한 스텝 (1/120초) ═════════
 function step() {
   if (BOT) botSteer();
-  T += DT;
+  T += DT; steps++;
   alt += speed(alt / PXM) * DT;
-  if (keyDir) tx = clamp(tx + keyDir * 470 * DT, R + 2, W - R - 2);
-  px += clamp(tx - px, -1200 * DT, 1200 * DT);
+  if (keyDir) tx = clamp(tx + keyDir * 560 * DT, R + 2, W - R - 2);
+  const k = BOT ? 1 : Math.min(1, 26 * DT);
+  const dv = clamp((tx - px) * k, -MAXV * DT, MAXV * DT); px += dv; vx = lerp(vx, dv / DT, .25);
+  if (steps % 6 === 0) ghostRec.push(Math.round(px));
+  if (inv > 0) inv -= DT;
 
-  while (genY < alt + 1500) makeRow();
-  while (obs.length && obs[0].y < alt - 400) obs.shift();
+  while (genY < alt + 1600) makeRow();
+  while (obs.length && obs[0].y1 < alt - 500) obs.shift();
+
   for (const o of obs) {
-    if (o.y > alt + 20) break;
-    if (o.t === 'met' && !o.done && alt >= o.y) { o.done = true;
-      mets.push({ x: clamp(px + o.off, 16, W - 16), y: 0, vy: o.vy, r: o.r, t0: T, live: false }); }
+    if (o.y0 > alt + 60) break;
+    if (o.t === 'met') {
+      if (!o.done && alt >= o.y) { o.done = true; sfx.warn();
+        mets.push({ x: clamp(px + o.off, 16, W - 16), y: 0, vy: o.vy, r: o.r, t0: T, live: false, minD: 99 }); }
+      continue;
+    }
+    if (alt > o.y1 + 30) { if (!o.ev) { o.ev = true; evalGraze(o.minD); } continue; }
+    if (alt < o.y0 - 30) continue;
+    const dd = obsDist(o);
+    if (dd < o.minD) o.minD = dd;
+    if (dd < -HITSLACK && hit()) return;
   }
-  for (const k of mets) {
-    if (!k.live) { if (T - k.t0 > .8) { k.live = true; k.y = alt + 640; } }
-    else k.y -= k.vy * DT;
+  for (const m of mets) {
+    if (!m.live) { if (T - m.t0 > .8) { m.live = true; m.y = alt + PY + 40; } continue; }
+    m.y -= m.vy * DT;
+    if (m.gone) continue;
+    const dd = dCirc(m.x, m.y, m.r - 1);
+    if (dd < m.minD) m.minD = dd;
+    if (dd < -HITSLACK) { if (hit()) return; m.gone = true; burst(m.x, m.y, 14, '255,120,120', 200, .5); }
+    if (!m.ev && m.y < alt - 40) { m.ev = true; evalGraze(m.minD); }
   }
-  if (mets.length && mets[0].live && mets[0].y < alt - 300) mets.shift();
+  if (mets.length && mets[0].live && mets[0].y < alt - 400) mets.shift();
 
-  const m = alt / PXM;
-  if (zoneIdx + 1 < ZONES.length && m >= ZONES[zoneIdx + 1][0]) { zoneIdx++; toast = { s: ZONES[zoneIdx][1], t: T }; }
-  if (collide()) die();
+  const mm = alt / PXM;
+  if (zoneIdx + 1 < ZONES.length && mm >= ZONES[zoneIdx + 1][0]) { zoneIdx++; toast(ZONES[zoneIdx][1], ZONES[zoneIdx][2], 'zone'); sfx.zone(); }
+  if (Math.floor(mm / 100) > lastHundred) { lastHundred = Math.floor(mm / 100); hudPulse = 1; }
+  if (!passedBest && best > 0 && mm > best) { passedBest = true; toast('최고 기록 갱신', `${best.toLocaleString()}m 돌파`); sfx.best();
+    burst(px, alt, 30, '255,209,102', 300, 1, { glow: true, g: 0 }); haptic(25); }
+  const me = myName();
+  for (let i = ranks.length - 1; i >= 0; i--) {
+    const r = ranks[i];
+    if (r.n === me || passedRank.has(i) || mm <= r.h) continue;
+    passedRank.add(i);
+    if (![...passedRank].some(j => j < i)) { toast(`${i + 1}위 ${r.n} 추월`, r.w ? `“${r.w}”` : ''); sfx.pass(); }
+  }
+  while (wi < runWills.length && runWills[wi][1] * PXM <= alt) { runWills[wi].readT = T; runSt.wills++; wi++; sfx.bell(); }
 }
 
+function evalGraze(minD) {
+  if (minD >= GRAZE || inv > 0 || state !== 'play' || minD < -HITSLACK) return;
+  const close = minD < CLOSE;
+  runSt.graze++; if (close) runSt.close++;
+  combo = T - lastGraze < 2.5 ? combo + 1 : 1; lastGraze = T;
+  sfx.graze(combo, close); haptic(close ? 18 : 6);
+  pop(close ? '아슬!' : '스침', close ? '255,240,200' : '255,209,102', close ? 17 : 13);
+  burst(px, alt, close ? 14 : 6, '255,209,102', 160, .45, { glow: true, g: 0 });
+  if (close && !reduced) slow = .32;
+  if (!wing && !BOT) {
+    gauge += (close ? 38 : 22) + Math.min(combo - 1, 5) * 4;
+    if (gauge >= 100) { gauge = 0; wing = true; wingT = T; sfx.wing(); pop('날개', '255,250,220', 18); haptic([15, 40, 15]);
+      burst(px, alt, 26, '255,240,190', 240, .8, { glow: true, g: 0 }); }
+  }
+}
+
+function hit() {
+  if (inv > 0) return false;
+  if (wing) {                                              // 날개가 대신 부서진다
+    wing = false; inv = 1.3; runSt.saved++; slow = reduced ? 0 : .45;
+    shake = 9; flash = .55; flashCol = '255,240,200'; sfx.shatter(); haptic([30, 30, 30]);
+    burst(px, alt, 34, '255,240,200', 340, .9, { shard: true, sz: 3 });
+    for (const m of mets) if (m.live && !m.gone && Math.hypot(m.x - px, m.y - alt) < 160) { m.gone = true; burst(m.x, m.y, 12, '255,120,120', 180, .5); }
+    toast('날개가 대신 부서졌다');
+    return false;
+  }
+  die(); return true;
+}
+
+// ═════════ 비행 시작·종료 ═════════
+const myName = () => ($('name').value.trim().replace(/\s+/g, ' ').slice(0, 12)) || '익명';
 function startRun() {
+  sfx.init(); sfx.start();
   resetCourse();
-  T = 0; alt = 0; px = tx = W / 2; parts = []; trail = []; shake = 0; zoneIdx = 0; toast = null;
-  posted = false; runBest = best;
-  // 이번 비행에서 보여줄 유언: 서로 겹치지 않게 무작위로 고른다
+  T = 0; alt = 0; steps = 0; px = tx = W / 2; vx = 0; parts = []; pops = []; trail = []; toasts = [];
+  shake = 0; flash = 0; slow = 0; tScale = 1; zoneIdx = 0; lastHundred = 0; hudPulse = 0;
+  wing = false; gauge = 0; inv = 0; combo = 0; lastGraze = -9;
+  runSt = { graze: 0, close: 0, wills: 0, saved: 0 };
+  runBest = best; passedBest = false; passedRank = new Set();
+  willSent = false; soul = 0; deathP = null; ghostRec = [];
+  try { ghost = (store.get('yb2_ghost', '') || '').split(',').filter(Boolean).map(Number); } catch (e) { ghost = null; }
+  if (!ghost || ghost.length < 5) ghost = null;
+  if (WARP) {
+    alt = WARP * PXM; ghost = null;
+    while (genY < alt + 1600) makeRow();
+    obs = obs.filter(o => o.y0 > alt + 300);
+    while (zoneIdx + 1 < ZONES.length && WARP >= ZONES[zoneIdx + 1][0]) zoneIdx++;
+    lastHundred = Math.floor(WARP / 100);
+  }
+  // 이번 비행에서 스칠 유언: 겹치지 않게 무작위로 고른다
+  const golden = new Set(ranks.filter(r => r.w).map(r => r.n + '\u0000' + r.w));
   const pool = wills.slice().sort(() => Math.random() - .5), chosen = [];
-  for (const w of pool) { if (!chosen.some(c => Math.abs(c[1] - w[1]) < 4.5)) chosen.push(w); }
-  runWills = chosen.sort((a, b) => a[1] - b[1]);
-  tokenP = fetch(API + '?a=start').then(r => r.json()).then(j => j.k).catch(() => null);
-  $('pStart').classList.remove('on'); $('pDead').classList.remove('on');
+  for (const w of pool) if (!chosen.some(c => Math.abs(c[1] - w[1]) < 5)) chosen.push(w);
+  runWills = chosen.sort((a, b) => a[1] - b[1]).map(w => { const c = w.slice(); c.gold = golden.has(w[0] + '\u0000' + w[3]); return c; });
+  wi = 0; while (wi < runWills.length && runWills[wi][1] * PXM <= alt) wi++;
+  tokenP = DEV ? Promise.resolve(null) : fetch(API + '?a=start').then(r => r.json()).then(j => j.k).catch(() => null);
+  for (const p of ['pStart', 'pDead', 'pPause']) $(p).classList.remove('on');
   if (document.activeElement) document.activeElement.blur();
-  state = 'play';
+  setState('play');
 }
 
 function die() {
-  state = 'dead'; deadAt = performance.now();
+  setState('dead'); deadAt = performance.now();
   deadH = Math.floor(alt / PXM); deadX = Math.round(px);
-  shake = 14; flash = 1;
-  for (let i = 0; i < 46; i++) { const a = Math.random() * 6.28, s = 40 + Math.random() * 300;
-    parts.push({ x: px, y: alt, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: .5 + Math.random() * .8, t: 0 }); }
-  try { navigator.vibrate && navigator.vibrate(60); } catch (e) {}
+  shake = reduced ? 0 : 16; flash = .9; flashCol = '255,110,110'; slow = 0;
+  sfx.death(); sfx.wind(0); haptic([50, 30, 90]);
+  burst(px, alt, 46, '255,209,102', 320, 1.1, { glow: true });
+  burst(px, alt, 18, '255,250,235', 220, 1.3, { shard: true, sz: 3 });
   const isBest = deadH > best;
-  if (isBest) { best = deadH; store.set('yb_best', best); }
-  setTimeout(() => showDead(isBest), 700);
+  if (isBest) { best = deadH; if (!DEV) { store.set('yb2_best', best); store.set('yb2_ghost', ghostRec.join(',')); } }
+  if (!DEV) deathP = postDeath();
+  setTimeout(() => showDead(isBest), 800);
 }
 
-// ───────── 그리기 ─────────
+async function postDeath() {
+  const n = myName(), h = deadH, x = deadX;
+  try {
+    const k = await tokenP; if (!k) return null;
+    const r = await fetch(API, { method: 'POST', body: JSON.stringify({ op: 'death', k, n, h, x }) }).then(r => r.json());
+    if (!r.ok) return null;
+    ranks = r.top || ranks; soul = r.nth || 0; flights = r.flights || flights;
+    const b = Math.floor(h / 50); deaths[b] = Math.max(deaths[b] || 0, soul);
+    renderRank(); renderSoul();
+    return k;
+  } catch (e) { return null; }
+}
+
+// ═════════ 그리기 ═════════
 const Y = wy => PY - (wy - alt);
 function skyAt(m) {
   let i = 0; while (i + 1 < SKY.length && m >= SKY[i + 1][0]) i++;
   const a = SKY[i], b = SKY[Math.min(i + 1, SKY.length - 1)];
-  const t = a === b ? 0 : clamp((m - a[0]) / (b[0] - a[0]), 0, 1);
+  const t = a === b ? 0 : smooth(clamp((m - a[0]) / (b[0] - a[0]), 0, 1));
   const mix = (p, q) => `rgb(${p.map((c, j) => Math.round(lerp(c, q[j], t))).join(',')})`;
   return [mix(a[1], b[1]), mix(a[2], b[2])];
 }
-function rr(x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); ctx.fill(); }
+function rr(x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, Math.max(0, Math.min(r, w / 2, h / 2))); else ctx.rect(x, y, w, h); ctx.fill(); }
+const wrapCache = new Map();
 function wrapWill(s) {
-  ctx.font = '13px "Gowun Batang", serif';
-  if (ctx.measureText(s).width <= 200) return [s];
-  let cut = Math.ceil(s.length / 2), bestD = 99;
-  for (let i = 1; i < s.length - 1; i++) if (s[i] === ' ' && Math.abs(i - s.length / 2) < bestD) { bestD = Math.abs(i - s.length / 2); cut = i; }
-  return [s.slice(0, cut).trim(), s.slice(cut).trim()];
+  if (wrapCache.has(s)) return wrapCache.get(s);
+  ctx.font = '14px "Gowun Batang", serif';
+  let out = [s];
+  if (ctx.measureText(s).width > 210) {
+    let cut = Math.ceil(s.length / 2), bd = 99;
+    for (let i = 1; i < s.length - 1; i++) if (s[i] === ' ' && Math.abs(i - s.length / 2) < bd) { bd = Math.abs(i - s.length / 2); cut = i; }
+    out = [s.slice(0, cut).trim(), s.slice(cut).trim()];
+  }
+  const res = { l: out, w: Math.max(...out.map(x => ctx.measureText(x).width), 40) };
+  wrapCache.set(s, res); return res;
+}
+
+function drawBack(m, now) {
+  const [c1, c2] = skyAt(m);
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, c1); g.addColorStop(1, c2);
+  ctx.fillStyle = g; ctx.fillRect(-30, -30, W + 60, H + 60);
+
+  // 별
+  const sa = clamp(.12 + m / 2200, .12, 1), span = H + 20;
+  ctx.fillStyle = '#fff';
+  for (const s of stars) {
+    const y = ((s.y * span + alt * s.z) % span + span) % span - 10;
+    const a = sa * (.35 + s.z * 2.6) * (.65 + .35 * Math.sin(now / 650 + s.tw));
+    if (s.b && sa > .4) { ctx.globalAlpha = a * .5; ctx.drawImage(GLOW.white, s.x - 7, y - 7, 14, 14); }
+    ctx.globalAlpha = a; ctx.fillRect(s.x, y, s.s, s.s);
+  }
+  ctx.globalAlpha = 1;
+
+  // 성운
+  const nA = band(m, 5300, 1e9, 600);
+  if (nA > 0) {
+    ctx.globalCompositeOperation = 'lighter';
+    const off = (m - 5300) * .03;
+    ctx.globalAlpha = nA * .5; ctx.drawImage(GLOW.violet, -80, H * .15 + off % 200, 320, 320);
+    ctx.globalAlpha = nA * .35; ctx.drawImage(GLOW.rose, 150, H * .45 + Math.sin(now / 4000) * 20, 300, 300);
+    ctx.globalAlpha = nA * .25; ctx.drawImage(GLOW.teal, 40, H * .65, 260, 260);
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  }
+  // 행성
+  const pA = band(m, 3000, 1e9, 400);
+  if (pA > 0) { const py = -150 + (m - 3000) * .045; if (py < H + 150) { ctx.globalAlpha = pA * .9; ctx.drawImage(PLANET, W * .68 - 130, py - 130); ctx.globalAlpha = 1; } }
+  // 오로라
+  const aA = band(m, 1700, 3500, 300);
+  if (aA > 0) {
+    ctx.globalCompositeOperation = 'lighter';
+    for (let r = 0; r < 3; r++) {
+      const base = H * (.14 + .17 * r) + Math.sin(now / 3200 + r) * 22, col = r === 1 ? '140,170,255' : '90,255,190';
+      const pts = [];
+      for (let x = -10; x <= W + 10; x += 12) pts.push([x, base + Math.sin(x * .013 + now / 1500 + r * 2) * 30 + Math.sin(x * .034 + now / 950) * 9]);
+      const a = aA * (r === 1 ? .55 : .8);
+      const g = ctx.createLinearGradient(0, base - 40, 0, base + 110);
+      g.addColorStop(0, `rgba(${col},${a * .28})`); g.addColorStop(.35, `rgba(${col},${a * .14})`); g.addColorStop(1, `rgba(${col},0)`);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+      for (const [x, y] of pts) ctx.lineTo(x, y);
+      for (let i = pts.length - 1; i >= 0; i--) ctx.lineTo(pts[i][0], pts[i][1] + 80 + Math.sin(i * .7 + now / 800) * 10);
+      ctx.fill();
+      ctx.strokeStyle = `rgba(${col},${a * .35})`; ctx.lineWidth = 2; ctx.beginPath();
+      pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  // 구름 (뒤쪽)
+  drawClouds(m, false);
+
+  // 지상
+  const gy = Y(0) + 16;
+  if (gy < H + 80) {
+    ctx.globalAlpha = .5; ctx.drawImage(GLOW.warm, W / 2 - 260, gy - 170, 520, 340); ctx.globalAlpha = 1;
+    ctx.fillStyle = '#1a1a33';
+    ctx.beginPath(); ctx.moveTo(-10, gy - 30);
+    for (let x = 0; x <= W + 20; x += 20) ctx.lineTo(x, gy - 34 - Math.sin(x * .02) * 14 - Math.sin(x * .05 + 1) * 6);
+    ctx.lineTo(W + 10, H + 40); ctx.lineTo(-10, H + 40); ctx.fill();
+    for (const b of city) {
+      ctx.fillStyle = '#0c0d1d'; ctx.fillRect(b.x, gy - b.h, b.w, b.h + 400);
+      ctx.fillStyle = 'rgba(255,209,102,.55)';
+      for (const [wx, wy] of b.win) ctx.fillRect(b.x + wx, gy - b.h + wy, 2, 3);
+    }
+  }
+
+  // 바람결
+  const sp = (speed(m) - 250) / 300;
+  ctx.fillStyle = '#fff';
+  for (const s of dust) {
+    const y = ((s.y * (H + 100) + alt * s.z) % (H + 100) + H + 100) % (H + 100) - 50;
+    ctx.globalAlpha = .04 + sp * .1; ctx.fillRect(s.x, y, 1, s.l * (1 + sp * 1.4));
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawClouds(m, front) {
+  const cA = band(m, 120, 1300, 180);
+  if (cA <= 0) return;
+  const span = H + 260;
+  for (const c of cloudL) {
+    if (c.front !== front) continue;
+    const z = front ? 1.5 : c.z, y = ((c.y * span + alt * z) % span + span) % span - 130;
+    ctx.globalAlpha = cA * (front ? .2 : .32 + c.z * .2);
+    ctx.drawImage(CLOUDS[c.sp], c.x, y - 60 * c.s, 240 * c.s * (front ? 1.6 : 1), 120 * c.s * (front ? 1.3 : 1));
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawMarks(m) {
+  // 고도 눈금 + 사람들이 많이 떨어진 구간(왼쪽 붉은 띠)
+  for (const b in deaths) {
+    const y0 = Y((+b + 1) * 50 * PXM), y1 = Y(+b * 50 * PXM);
+    if (y1 < 0 || y0 > H) continue;
+    ctx.fillStyle = `rgba(255,107,107,${Math.min(.55, .06 + Math.log2(deaths[b] + 1) * .08)})`;
+    ctx.fillRect(0, y0, 3, y1 - y0);
+  }
+  ctx.font = '10px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  const m0 = Math.floor((m - 12) / 50) * 50;
+  for (let k = Math.max(50, m0); k < m + H / PXM; k += 50) {
+    const y = Y(k * PXM);
+    ctx.fillStyle = 'rgba(244,241,222,.22)'; ctx.fillRect(0, y, k % 100 ? 5 : 10, 1);
+    if (k % 100 === 0) ctx.fillText(k, 14, y);
+  }
+  // 기록선
+  ctx.textAlign = 'right';
+  const lines = ranks.map((t, i) => ({ h: t.h, s: `${i + 1}위 ${t.n}`, c: '255,209,102' }));
+  if (runBest > 0) lines.push({ h: runBest, s: '내 최고', c: '244,241,222' });
+  for (const l of lines) {
+    const y = Y(l.h * PXM); if (y < -10 || y > H + 10) continue;
+    ctx.strokeStyle = `rgba(${l.c},.38)`; ctx.setLineDash([4, 6]); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = `rgba(${l.c},.75)`; ctx.font = '11px sans-serif'; ctx.fillText(`${l.s} · ${l.h.toLocaleString()}m`, W - 8, y - 9);
+  }
+}
+
+function drawWills() {
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  for (const w of runWills) {
+    const y = Y(w[1] * PXM);
+    if (y < -90) break; if (y > H + 90) continue;
+    const { l, w: tw } = wrapWill(w[3]);
+    const lit = w.readT != null ? clamp(1 - (T - w.readT) / 2, 0, 1) : 0;
+    const a = clamp((y + 50) / 150, 0, 1) * clamp((H + 70 - y) / 150, 0, 1);
+    const cx = clamp(w[2], tw / 2 + 10, W - tw / 2 - 10);
+    const col = w.gold || lit > 0 ? '255,214,130' : '244,241,222';
+    ctx.globalAlpha = a * (.35 + lit * .5); ctx.drawImage(w.gold ? GLOW.gold : GLOW.white, w[2] - 14, y - 14, 28, 28);
+    ctx.globalAlpha = a * .85; ctx.strokeStyle = `rgb(${col})`; ctx.lineWidth = 1.3; ctx.beginPath();
+    ctx.moveTo(w[2] - 3.5, y - 3.5); ctx.lineTo(w[2] + 3.5, y + 3.5); ctx.moveTo(w[2] + 3.5, y - 3.5); ctx.lineTo(w[2] - 3.5, y + 3.5); ctx.stroke();
+    ctx.globalAlpha = a * (.72 + lit * .28);
+    ctx.fillStyle = `rgb(${col})`; ctx.font = '14px "Gowun Batang", serif';
+    ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 4;
+    l.forEach((s, i) => ctx.fillText(s, cx, y + 25 + i * 17));
+    ctx.shadowBlur = 0;
+    ctx.globalAlpha = a * .55; ctx.font = '10.5px sans-serif'; ctx.fillText('— ' + w[0] + (w.gold ? ' ★' : ''), cx, y + 24 + l.length * 17);
+  }
+  ctx.globalAlpha = 1; ctx.lineWidth = 1;
+}
+
+function obsShape(o, g) {
+  if (o.t === 'gate') {
+    const gx = gateX(o), hf = gapOf(o) / 2, y = Y(o.y + o.h), r = Math.min(5, o.h / 2) + g;
+    rr(-20 - g, y - g, gx - hf + 20 + g * 2, o.h + g * 2, r); rr(gx + hf - g, y - g, W - gx - hf + 20 + g * 2, o.h + g * 2, r);
+  } else if (o.t === 'box') { const c = boxX(o); rr(c - o.bw / 2 - g, Y(o.y + o.h) - g, o.bw + g * 2, o.h + g * 2, 6 + g); }
+  else if (o.t === 'twin') { const c = twinX(o), y = Y(o.y + o.h);
+    rr(c - o.bw / 2 - g, y - g, o.bw + g * 2, o.h + g * 2, 6 + g); rr(W - c - o.bw / 2 - g, y - g, o.bw + g * 2, o.h + g * 2, 6 + g); }
+  else if (o.t === 'spin') {
+    ctx.lineWidth = 10 + g * 2; ctx.lineCap = 'round'; ctx.strokeStyle = ctx.fillStyle;
+    for (let i = 0; i < o.n; i++) { const [cx, sy] = spinEnds(o, i);
+      ctx.beginPath(); ctx.moveTo(o.cx - cx, Y(o.y - sy)); ctx.lineTo(o.cx + cx, Y(o.y + sy)); ctx.stroke(); }
+  } else if (o.t === 'orbit') {
+    for (let i = 0; i < o.k; i++) { const [x, y] = orbitPos(o, i); ctx.beginPath(); ctx.arc(x, Y(y), o.br + g, 0, 6.29); ctx.fill(); }
+  }
+}
+function drawObstacles() {
+  const col = OBC[zoneIdx];
+  for (const o of obs) {
+    if (o.t === 'met') continue;
+    if (Y(o.y1) > H + 40) continue; if (Y(o.y0) < -60) break;
+    if (o.t === 'orbit') { ctx.strokeStyle = `rgba(${col},.12)`; ctx.lineWidth = 1; ctx.setLineDash([3, 5]);
+      ctx.beginPath(); ctx.arc(o.cx, Y(o.y), o.r, 0, 6.29); ctx.stroke(); ctx.setLineDash([]); }
+    ctx.fillStyle = `rgba(${col},.13)`; obsShape(o, 4);
+    ctx.fillStyle = `rgb(${col})`; obsShape(o, 0);
+    if (o.t === 'spin' || o.t === 'orbit') { ctx.fillStyle = 'rgba(20,22,44,.85)'; ctx.beginPath(); ctx.arc(o.cx, Y(o.y), 3, 0, 6.29); ctx.fill(); }
+    if (o.t === 'gate' && o.kind === 's') {   // 숨쉬는 문: 안쪽 끝을 붉게
+      const gx = gateX(o), hf = gapOf(o) / 2, y = Y(o.y + o.h);
+      ctx.fillStyle = '#ff9e7a'; ctx.fillRect(gx - hf - 4, y, 4, o.h); ctx.fillRect(gx + hf, y, 4, o.h);
+    }
+    if (o.ev && o.minD < GRAZE && o.minD > -HITSLACK) {   // 스친 장애물은 잠깐 빛난다
+      const y = Y(o.y0); if (y < H + 20) { ctx.globalAlpha = .35; ctx.drawImage(GLOW.gold, px - 40, y - 40, 80, 80); ctx.globalAlpha = 1; }
+    }
+  }
+  ctx.lineWidth = 1;
+}
+
+function drawMeteors(now) {
+  for (const m of mets) {
+    if (!m.live) {
+      const blink = Math.floor((T - m.t0) * 9) % 2 === 0;
+      ctx.fillStyle = `rgba(255,107,107,${.06 + (T - m.t0) * .1})`; ctx.fillRect(m.x - 1, 0, 2, H);
+      if (blink) { ctx.fillStyle = '#ff6b6b'; ctx.beginPath(); ctx.moveTo(m.x - 8, 84); ctx.lineTo(m.x + 8, 84); ctx.lineTo(m.x, 97); ctx.fill(); }
+      continue;
+    }
+    if (m.gone) continue;
+    const y = Y(m.y); if (y < -60 || y > H + 60) continue;
+    const g = ctx.createLinearGradient(0, y, 0, y - m.r * 7);
+    g.addColorStop(0, 'rgba(255,120,110,.55)'); g.addColorStop(1, 'rgba(255,120,110,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(m.x - m.r * .85, y); ctx.lineTo(m.x + m.r * .85, y); ctx.lineTo(m.x, y - m.r * 7); ctx.fill();
+    ctx.globalAlpha = .7; ctx.drawImage(GLOW.red, m.x - m.r * 3, y - m.r * 3, m.r * 6, m.r * 6); ctx.globalAlpha = 1;
+    ctx.fillStyle = '#ff7b6b'; ctx.beginPath(); ctx.arc(m.x, y, m.r, 0, 6.29); ctx.fill();
+    ctx.fillStyle = '#ffd0c4'; ctx.beginPath(); ctx.arc(m.x - m.r * .3, y - m.r * .3, m.r * .35, 0, 6.29); ctx.fill();
+  }
+}
+
+function drawPlayer(now) {
+  // 고스트: 내 최고 기록의 궤적 (같은 고도에서는 장애물도 같은 자리에 있다)
+  if (ghost && state === 'play') {
+    const f = steps / 6, i = Math.floor(f);
+    if (i + 1 < ghost.length) {
+      const gx = lerp(ghost[i], ghost[i + 1], f - i);
+      ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(gx, PY, R, 0, 6.29); ctx.stroke();
+      if (T < 4) { ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.font = '10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('지난 최고', gx, PY + 22); }
+    }
+  }
+  if (state === 'dead') return;
+  const bob = state === 'menu' ? Math.sin(now / 520) * 4 : 0, y = PY + bob;
+  // 꼬리
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const n = trail.length;
+  for (const [from, lw, al] of [[0, R * .6, .18], [Math.floor(n * .35), R * 1.1, .26], [Math.floor(n * .7), R * 1.7, .38]]) {
+    if (n - from < 2) continue;
+    ctx.strokeStyle = `rgba(255,209,102,${al})`; ctx.lineWidth = lw; ctx.beginPath();
+    for (let i = from; i < n; i++) { const p = trail[i]; if (i === from) ctx.moveTo(p.x, Y(p.y) + bob); else ctx.lineTo(p.x, Y(p.y) + bob); }
+    ctx.lineTo(px, y); ctx.stroke();
+  }
+  const blink = inv > 0 && Math.floor(inv * 14) % 2 === 0;
+  ctx.globalAlpha = blink ? .35 : 1;
+  ctx.drawImage(GLOW.gold, px - 30, y - 30, 60, 60);
+  ctx.save(); ctx.translate(px, y); ctx.rotate(clamp(vx / 2600, -.4, .4));
+  const s = Math.min(1, Math.abs(vx) / 900); ctx.scale(1 - s * .14, 1 + s * .2 + (state === 'play' ? .06 : 0));
+  ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(0, 0, R, 0, 6.29); ctx.fill();
+  ctx.fillStyle = '#fff8e6'; ctx.beginPath(); ctx.arc(-1, -1.5, R * .48, 0, 6.29); ctx.fill();
+  ctx.restore();
+  if (wing) {                                               // 날개: 회전하는 빛의 고리
+    const k = clamp((T - wingT) * 4, 0, 1), rad = 13 + (1 - k) * 12, rot = now / 400;
+    ctx.strokeStyle = `rgba(255,244,210,${.75 * k})`; ctx.lineWidth = 1.6;
+    for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(px, y, rad, rot + i * 2.094, rot + i * 2.094 + 1.4); ctx.stroke(); }
+    ctx.globalAlpha = .25 * k; ctx.drawImage(GLOW.white, px - 26, y - 26, 52, 52);
+  }
+  ctx.globalAlpha = 1; ctx.lineWidth = 1;
+}
+
+function drawParts(now) {
+  for (const p of parts) {
+    const a = clamp(1 - p.t / p.life, 0, 1); if (a <= 0) continue;
+    const y = Y(p.y);
+    if (p.glow) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a;
+      ctx.drawImage(GLOW.gold, p.x - p.sz * 3, y - p.sz * 3, p.sz * 6, p.sz * 6); ctx.globalCompositeOperation = 'source-over'; }
+    else if (p.shard) { ctx.globalAlpha = a; ctx.fillStyle = `rgb(${p.col})`;
+      ctx.save(); ctx.translate(p.x, y); ctx.rotate(p.rot + p.t * 8); ctx.fillRect(-p.sz, -p.sz * .4, p.sz * 2, p.sz * .8); ctx.restore(); }
+    else { ctx.globalAlpha = a; ctx.fillStyle = `rgb(${p.col})`; ctx.fillRect(p.x - p.sz / 2, y - p.sz / 2, p.sz, p.sz); }
+  }
+  ctx.globalAlpha = 1;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  for (const p of pops) {
+    const t = (now - p.t0) / 900; if (t >= 1) continue;
+    ctx.globalAlpha = 1 - t * t; ctx.fillStyle = `rgb(${p.col})`;
+    ctx.font = `700 ${p.size * (1 + (t < .15 ? (.15 - t) * 2 : 0))}px "Gowun Batang", serif`;
+    ctx.fillText(p.s, p.x + (p.x < 60 ? 30 : p.x > W - 60 ? -30 : 0), p.y - t * 34);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawHud(m, now) {
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#f4f1de';
+  const ps = 1 + hudPulse * .09;
+  ctx.save(); ctx.translate(W / 2, 54); ctx.scale(ps, ps);
+  ctx.font = '200 40px -apple-system, "Segoe UI", sans-serif'; ctx.fillText(Math.floor(m).toLocaleString(), 0, 0); ctx.restore();
+  ctx.font = '11px sans-serif'; ctx.globalAlpha = .5;
+  ctx.fillText(best > 0 ? `최고 ${best.toLocaleString()}m` : 'm', W / 2, 71); ctx.globalAlpha = 1;
+  // 날개 게이지
+  const gw = 64, gx = W / 2 - gw / 2, gy = 80;
+  if (wing) {
+    ctx.globalAlpha = .7 + .3 * Math.sin(now / 200);
+    ctx.fillStyle = '#ffe9b0'; ctx.font = '700 11px sans-serif'; ctx.fillText('날개', W / 2, gy + 6); ctx.globalAlpha = 1;
+  } else if (!BOT) {
+    ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(gx, gy, gw, 3);
+    ctx.fillStyle = '#ffd166'; ctx.fillRect(gx, gy, gw * clamp(gauge / 100, 0, 1), 3);
+  }
+  if (combo >= 2 && T - lastGraze < 2.5) {
+    ctx.globalAlpha = clamp((2.5 - (T - lastGraze)) * 2, 0, 1) * .9;
+    ctx.fillStyle = '#ffd166'; ctx.font = '600 12px sans-serif'; ctx.fillText(`스침 ×${combo}`, W / 2, gy + 22); ctx.globalAlpha = 1;
+  }
+  // 알림
+  for (const t of toasts) {
+    const e = now - t.t0; if (e > t.dur) continue;
+    const a = clamp(e / 250, 0, 1) * clamp((t.dur - e) / 400, 0, 1), rise = (1 - clamp(e / 400, 0, 1)) * 10;
+    ctx.globalAlpha = a;
+    if (t.kind === 'zone') {
+      ctx.fillStyle = '#f4f1de'; ctx.font = '700 26px "Gowun Batang", serif'; ctx.fillText(t.s, W / 2, H * .3 + rise);
+      ctx.font = '13px "Gowun Batang", serif'; ctx.globalAlpha = a * .7; ctx.fillText(t.sub, W / 2, H * .3 + 24 + rise);
+      ctx.font = '10px sans-serif'; ctx.globalAlpha = a * .45; ctx.fillText(`${ZONES[zoneIdx][0].toLocaleString()}m`, W / 2, H * .3 + 42 + rise);
+    } else {
+      ctx.fillStyle = '#ffd166'; ctx.font = '700 16px "Gowun Batang", serif'; ctx.fillText(t.s, W / 2, H * .4 + rise);
+      if (t.sub) { ctx.fillStyle = '#f4f1de'; ctx.globalAlpha = a * .75; ctx.font = '13px "Gowun Batang", serif'; ctx.fillText(t.sub, W / 2, H * .4 + 21 + rise); }
+    }
+  }
+  ctx.globalAlpha = 1;
+  if (state === 'count') {
+    const n = Math.ceil(countT / .4);
+    ctx.fillStyle = '#f4f1de'; ctx.font = '200 64px -apple-system, "Segoe UI", sans-serif';
+    ctx.globalAlpha = .9; ctx.fillText(n, W / 2, H * .45); ctx.globalAlpha = 1;
+  }
 }
 
 function draw(now) {
   const m = alt / PXM;
   ctx.save();
-  if (shake > .3) { ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake); shake *= .86; }
-
-  const [c1, c2] = skyAt(m);
-  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, c1); g.addColorStop(1, c2);
-  ctx.fillStyle = g; ctx.fillRect(-20, -20, W + 40, H + 40);
-
-  // 별과 바람결
-  const sa = clamp(.18 + m / 3500, .18, 1);
-  ctx.fillStyle = '#fff';
-  for (const s of stars) { const y = ((s.y + alt * s.z) % 900 + 900) % 900 * (H / 900) ;
-    ctx.globalAlpha = sa * (.35 + s.z * 2.4); ctx.fillRect(s.x, y, s.s, s.s); }
-  ctx.globalAlpha = .07;
-  for (const s of dust) { const y = ((s.y + alt * s.z) % 900 + 900) % 900 - 50; ctx.fillRect(s.x, y, 1, s.l); }
-  ctx.globalAlpha = 1;
-
-  // 고도 눈금
-  ctx.font = '10px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-  const m0 = Math.floor((m - 12) / 50) * 50;
-  for (let k = Math.max(50, m0); k < m + H / PXM; k += 50) { const y = Y(k * PXM);
-    ctx.fillStyle = 'rgba(244,241,222,.22)'; ctx.fillRect(0, y, k % 100 ? 5 : 10, 1);
-    if (k % 100 === 0) ctx.fillText(k, 13, y); }
-
-  // 기록선: 랭커와 내 최고 기록
-  ctx.textAlign = 'right';
-  const lines = top.map((t, i) => ({ h: t.h, s: `${i + 1}위 ${t.n}`, c: '255,209,102' }));
-  if (runBest > 0) lines.push({ h: runBest, s: '내 최고 기록', c: '244,241,222' });
-  for (const l of lines) { const y = Y(l.h * PXM); if (y < -10 || y > H + 10) continue;
-    ctx.strokeStyle = `rgba(${l.c},.4)`; ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = `rgba(${l.c},.75)`; ctx.font = '11px sans-serif'; ctx.fillText(`${l.s} · ${l.h}m`, W - 8, y - 8); }
-
-  // 유언
-  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-  for (const w of runWills) { const y = Y(w[1] * PXM); if (y < -40) break; if (y > H + 60) continue;
-    const a = clamp((y + 30) / 160, 0, 1) * clamp((H + 40 - y) / 120, 0, 1) * .8;
-    if (!w.l) { w.l = wrapWill(w[3]); w.tw = Math.max(...w.l.map(s => ctx.measureText(s).width), 40); }
-    const cx = clamp(w[2], w.tw / 2 + 10, W - w.tw / 2 - 10);
-    ctx.globalAlpha = a;
-    ctx.strokeStyle = '#f4f1de'; ctx.lineWidth = 1.2; ctx.beginPath();
-    ctx.moveTo(w[2] - 3, y - 3); ctx.lineTo(w[2] + 3, y + 3); ctx.moveTo(w[2] + 3, y - 3); ctx.lineTo(w[2] - 3, y + 3); ctx.stroke();
-    ctx.fillStyle = '#f4f1de'; ctx.font = '13px "Gowun Batang", serif';
-    w.l.forEach((s, i) => ctx.fillText(s, cx, y + 24 + i * 16));
-    ctx.globalAlpha = a * .7; ctx.font = '10px sans-serif'; ctx.fillText('— ' + w[0], cx, y + 23 + w.l.length * 16);
-  }
-  ctx.globalAlpha = 1; ctx.lineWidth = 1;
-
-  // 장애물
-  ctx.fillStyle = '#f4f1de'; ctx.shadowColor = 'rgba(244,241,222,.35)'; ctx.shadowBlur = 8;
-  for (const o of obs) {
-    const y = Y(o.y); if (y < -140) break; if (y > H + 140) continue;
-    if (o.t === 'gate') { const gx = gateX(o); rr(-10, y - o.h, gx - o.gap / 2 + 10, o.h, 4); rr(gx + o.gap / 2, y - o.h, W - gx - o.gap / 2 + 10, o.h, 4); }
-    else if (o.t === 'box') { const c = boxX(o); rr(c - o.bw / 2, y - o.h, o.bw, o.h, 5); }
-    else if (o.t === 'twin') { const c = twinX(o); rr(c - o.bw / 2, y - o.h, o.bw, o.h, 5); rr(W - c - o.bw / 2, y - o.h, o.bw, o.h, 5); }
-    else if (o.t === 'spin') { const a = o.w * T + o.ph, cx = Math.cos(a) * o.L, sy = Math.sin(a) * o.L;
-      ctx.strokeStyle = '#f4f1de'; ctx.lineWidth = 10; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(o.cx - cx, y + sy); ctx.lineTo(o.cx + cx, y - sy); ctx.stroke(); ctx.lineWidth = 1; }
-  }
-  // 유성
-  ctx.shadowColor = 'rgba(255,107,107,.6)';
-  for (const k of mets) {
-    if (!k.live) { if (Math.floor((T - k.t0) * 8) % 2 === 0) { ctx.fillStyle = '#ff6b6b';
-        ctx.beginPath(); ctx.moveTo(k.x - 7, 62); ctx.lineTo(k.x + 7, 62); ctx.lineTo(k.x, 74); ctx.fill(); } }
-    else { const y = Y(k.y); ctx.fillStyle = 'rgba(255,107,107,.25)'; ctx.beginPath(); ctx.moveTo(k.x - k.r * .8, y); ctx.lineTo(k.x + k.r * .8, y); ctx.lineTo(k.x, y - k.r * 5); ctx.fill();
-      ctx.fillStyle = '#ff6b6b'; ctx.beginPath(); ctx.arc(k.x, y, k.r, 0, 6.29); ctx.fill(); }
-  }
-  ctx.shadowBlur = 0;
-
-  // 플레이어
-  if (state === 'play') {
-    for (let i = 0; i < trail.length; i++) { const t = trail[i]; ctx.globalAlpha = (i / trail.length) * .35;
-      ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(t.x, Y(t.y), R * (i / trail.length) * .9, 0, 6.29); ctx.fill(); }
-    ctx.globalAlpha = 1; ctx.shadowColor = '#ffd166'; ctx.shadowBlur = 16; ctx.fillStyle = '#ffd166';
-    ctx.beginPath(); ctx.arc(px, PY, R, 0, 6.29); ctx.fill(); ctx.shadowBlur = 0;
-  }
-  // 파편
-  ctx.fillStyle = '#ffd166';
-  for (const p of parts) { ctx.globalAlpha = clamp(1 - p.t / p.life, 0, 1); ctx.fillRect(p.x - 1.5, Y(p.y) - 1.5, 3, 3); }
-  ctx.globalAlpha = 1;
+  if (shake > .3) { ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake); }
+  if (state === 'dead') { const z = 1 + .07 * smooth(clamp((now - deadAt) / 700, 0, 1)); ctx.translate(px, PY); ctx.scale(z, z); ctx.translate(-px, -PY); }
+  drawBack(m, now);
+  drawMarks(m);
+  drawWills();
+  drawObstacles();
+  drawMeteors(now);
+  drawPlayer(now);
+  drawParts(now);
+  drawClouds(m, true);
   ctx.restore();
-
-  if (flash > .02) { ctx.fillStyle = `rgba(255,255,255,${flash * .5})`; ctx.fillRect(0, 0, W, H); flash *= .85; }
-
-  // HUD
-  if (state === 'play' || state === 'dead') {
-    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#f4f1de';
-    ctx.font = '200 38px -apple-system, "Segoe UI", sans-serif'; ctx.fillText(Math.floor(m), W / 2, 50);
-    ctx.font = '11px sans-serif'; ctx.globalAlpha = .5;
-    ctx.fillText(best > 0 ? `최고 ${best}m` : 'm', W / 2, 66); ctx.globalAlpha = 1;
-    if (toast) { const dt = T - toast.t; if (dt < 2.4) { ctx.globalAlpha = clamp(dt * 3, 0, 1) * clamp((2.4 - dt) * 2, 0, 1) * .9;
-        ctx.font = '700 22px "Gowun Batang", serif'; ctx.fillText(toast.s, W / 2, H * .3);
-        ctx.font = '11px sans-serif'; ctx.fillText(`${ZONES[zoneIdx][0]}m`, W / 2, H * .3 + 18); ctx.globalAlpha = 1; } }
-  }
+  ctx.drawImage(vignette, 0, 0, W, H);
+  if (slow > 0 || tScale < .98) { ctx.fillStyle = `rgba(255,220,150,${(1 - tScale) * .12})`; ctx.fillRect(0, 0, W, H); }
+  if (flash > .02) { ctx.fillStyle = `rgba(${flashCol},${flash * .45})`; ctx.fillRect(0, 0, W, H); }
+  if (state !== 'menu') drawHud(m, now);
 }
 
-// ───────── 루프 ─────────
+// ═════════ 루프 ═════════
 let last = performance.now(), acc = 0;
 function frame(now) {
   const dt = Math.min((now - last) / 1000, .1); last = now;
   if (state === 'play') {
-    acc += dt;
-    if (BOT) { acc = 0; for (let i = 0; i < 60 && state === 'play'; i++) step(); document.title = 'bot ' + Math.floor(alt / PXM); }
+    if (slow > 0) { slow -= dt; tScale = lerp(tScale, .4, .3); } else tScale = Math.min(1, tScale + dt * 2.5);
+    acc += dt * tScale;
+    if (FAST) { acc = 0; for (let i = 0; i < 60 && state === 'play'; i++) step(); document.title = 'bot ' + Math.floor(alt / PXM); }
     while (acc >= DT && state === 'play') { step(); acc -= DT; }
-    trail.push({ x: px, y: alt }); if (trail.length > 14) trail.shift();
-  } else acc = 0;
-  for (const p of parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy -= 500 * dt; }
+    if (state === 'play') { trail.push({ x: px, y: alt }); if (trail.length > 20) trail.shift(); sfx.wind(.25 + (speed(alt / PXM) - 250) / 300 * .75); }
+  } else {
+    acc = 0;
+    if (state === 'count') { const before = Math.ceil(countT / .4); countT -= dt; if (countT <= 0) setState('play'); else if (Math.ceil(countT / .4) !== before) sfx.tick(); }
+    if (state === 'dead' || state === 'menu') T += dt * .35;
+  }
+  shake *= Math.pow(.0008, dt); flash *= Math.pow(.02, dt); hudPulse *= Math.pow(.005, dt);
+  for (const p of parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy -= p.g * dt; p.vx *= Math.pow(.3, dt); }
+  if (parts.length > 400 || (parts.length && parts[0].t > parts[0].life)) parts = parts.filter(p => p.t < p.life);
+  if (pops.length && now - pops[0].t0 > 900) pops.shift();
   draw(now);
   requestAnimationFrame(frame);
 }
 
-// ───────── 입력 ─────────
+// ═════════ 입력 ═════════
 let lastPX = null;
 const toWorld = e => (e.clientX - cv.getBoundingClientRect().left) / scale;
-cv.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') lastPX = e.clientX; else tx = clamp(toWorld(e), R + 2, W - R - 2); });
+cv.addEventListener('pointerdown', e => {
+  if (state !== 'play' && state !== 'count') return;
+  if (e.pointerType !== 'mouse') lastPX = e.clientX; else tx = clamp(toWorld(e), R + 2, W - R - 2);
+});
 addEventListener('pointermove', e => {
-  if (state !== 'play') return;
-  if (BOT) return;
+  if (BOT || (state !== 'play' && state !== 'count')) return;
   if (e.pointerType === 'mouse') tx = clamp(toWorld(e), R + 2, W - R - 2);
-  else if (lastPX != null) { tx = clamp(tx + (e.clientX - lastPX) / scale * 1.35, R + 2, W - R - 2); lastPX = e.clientX; }
+  else if (lastPX != null) { tx = clamp(tx + (e.clientX - lastPX) / scale * 1.4, R + 2, W - R - 2); lastPX = e.clientX; }
 });
 addEventListener('pointerup', () => { lastPX = null; });
 addEventListener('pointercancel', () => { lastPX = null; });
@@ -432,32 +955,40 @@ const LEFT = ['ArrowLeft', 'a', 'A', 'ㅁ'], RIGHT = ['ArrowRight', 'd', 'D', '�
 function setDir() { const l = LEFT.some(k => keys[k]), r = RIGHT.some(k => keys[k]); keyDir = (r ? 1 : 0) - (l ? 1 : 0); }
 addEventListener('keydown', e => {
   const inInput = e.target.tagName === 'INPUT';
-  if (!inInput) { keys[e.key] = true; setDir(); }
+  if (!inInput) { keys[e.key] = true; setDir(); if (e.key.startsWith('Arrow')) e.preventDefault(); }
   if (e.isComposing) return;
-  if (state === 'menu' && (e.key === 'Enter' || (e.key === ' ' && !inInput))) { e.preventDefault(); begin(); }
+  if ((e.key === 'Escape' || ((e.key === 'p' || e.key === 'P') && !inInput))) { if (state === 'play') pause(); else if (state === 'pause') resume(); return; }
+  if (state === 'menu' && (e.key === 'Enter' || (e.key === ' ' && !inInput))) { e.preventDefault(); startRun(); }
+  else if (state === 'pause' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); resume(); }
   else if (state === 'dead' && $('pDead').classList.contains('on')) {
-    if (e.key === 'Enter') { e.preventDefault(); if (e.target.id === 'will' && $('will').value.trim() && !posted) leaveWill(); else again(); }
-    else if (e.key === ' ' && !inInput) { e.preventDefault(); again(); }
+    if (e.key === 'Enter') { e.preventDefault(); if (e.target.id === 'will' && $('will').value.trim() && !willSent) leaveWill(); else again(); }
+    else if ((e.key === ' ' || e.key === 'r' || e.key === 'R') && !inInput) { e.preventDefault(); again(); }
   }
 });
 addEventListener('keyup', e => { keys[e.key] = false; setDir(); });
-addEventListener('blur', () => { for (const k in keys) keys[k] = false; keyDir = 0; });
+function pause() { if (state !== 'play' || BOT) return; setState('pause'); sfx.wind(0); sfx.suspend(true);
+  $('pAlt').textContent = `${Math.floor(alt / PXM).toLocaleString()}m`; $('pPause').classList.add('on'); }
+function resume() { if (state !== 'pause') return; sfx.suspend(false); $('pPause').classList.remove('on'); setState('count'); countT = 1.2; sfx.tick(); }
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; keyDir = 0; pause(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+$('bPause').addEventListener('click', e => { e.stopPropagation(); pause(); });
+$('bResume').addEventListener('click', resume);
+$('bQuit').addEventListener('click', () => { sfx.suspend(false); $('pPause').classList.remove('on'); toMenu(); });
+const bS = $('bSound'); bS.classList.toggle('muted', sfx.muted);
+bS.addEventListener('click', e => { e.stopPropagation(); sfx.init(); bS.classList.toggle('muted', sfx.toggle()); bS.blur(); });
 
-// ───────── 화면 패널 ─────────
-const myName = () => ($('name').value.trim().replace(/\s+/g, ' ').slice(0, 12)) || '익명';
-function syncName(from, to) { $(to).value = $(from).value; store.set('yb_name', $(from).value.trim()); }
-$('name').value = $('name2').value = store.get('yb_name', '');
-$('name').addEventListener('input', () => syncName('name', 'name2'));
-$('name2').addEventListener('input', () => syncName('name2', 'name'));
+// ═════════ 화면 패널 ═════════
+$('name').value = store.get('yb_name', '');
+$('name').addEventListener('input', () => store.set('yb_name', $('name').value.trim()));
 
 function renderRank() {
   for (const id of ['rank1', 'rank2']) {
     const el = $(id); el.textContent = '';
     const h2 = document.createElement('h2'); h2.textContent = 'TOP 5'; el.appendChild(h2);
-    if (!top.length) { const s = document.createElement('span'); s.className = 'empty';
+    if (!ranks.length) { const s = document.createElement('span'); s.className = 'empty';
       s.textContent = loaded ? '아직 아무도 오르지 않았습니다' : '불러오는 중…'; el.appendChild(s); continue; }
     const ol = document.createElement('ol'), me = myName();
-    top.forEach((t, i) => {
+    ranks.forEach((t, i) => {
       const li = document.createElement('li'); if (t.n === me) li.className = 'me';
       const add = (c, s) => { const d = document.createElement('span'); d.className = c; d.textContent = s; li.appendChild(d); };
       add('no', i + 1); add('nm', t.n); add('ht', t.h.toLocaleString() + 'm');
@@ -466,62 +997,64 @@ function renderRank() {
     });
     el.appendChild(ol);
   }
+  $('gStat').textContent = loaded && flights ? `지금까지 ${flights.toLocaleString()}번의 비행 · ${wills.length.toLocaleString()}개의 유언` : '';
 }
-
-function begin() { if (state === 'play') return; startRun(); }
-$('bStart').addEventListener('click', begin);
-
+function renderSoul() {
+  $('dSoul').textContent = soul ? `이 높이에서 떨어진 ${soul.toLocaleString()}번째 영혼` : '';
+}
+const HINTS = ['다음 사람은 왼쪽으로', '여기서 방심했다', '조금만 더 갔으면', '엄마 나 하늘 간다', '이 높이는 내 거였다', '바람이 좋았다'];
 function showDead(isBest) {
   if (state !== 'dead') return;
   $('dH').textContent = deadH.toLocaleString();
   const n = $('dNote'); n.className = 'note' + (isBest && deadH > 0 ? ' hot' : '');
   n.textContent = isBest && deadH > 0 ? '새로운 최고 기록' : (best > 0 ? `최고 ${best.toLocaleString()}m` : '');
+  const ch = $('dChips'); ch.textContent = '';
+  const chip = (k, v) => { const s = document.createElement('span'); s.textContent = k; const b = document.createElement('b'); b.textContent = v; s.appendChild(b); ch.appendChild(s); };
+  chip('스침', runSt.graze); chip('아슬', runSt.close); if (runSt.saved) chip('날개', runSt.saved); chip('지나온 유언', runSt.wills);
+  renderSoul();
   $('dForm').style.display = 'flex'; $('will').value = '';
-  $('bWill').style.display = ''; $('bWill').disabled = false; $('bWill').textContent = '유언 남기기';
+  $('will').placeholder = `예) ${HINTS[Math.random() * HINTS.length | 0]}`;
+  $('dBy').textContent = `${deadH.toLocaleString()}m 지점에 ‘${myName()}’의 이름으로 남습니다`;
+  $('bWill').style.display = ''; $('bWill').disabled = DEV; $('bWill').textContent = '유언 남기기';
   renderRank();
   $('pDead').classList.add('on');
   if (matchMedia('(pointer: fine)').matches) $('will').focus();
 }
-
-function ranksIn(h) { const me = myName(), mine = top.find(t => t.n === me);
-  if (mine) return h > mine.h; return h > 0 && (top.length < 5 || h > top[top.length - 1].h); }
-
-async function post(w) {
-  if (posted || BOT) return false; posted = true;
-  const n = myName(), h = deadH, x = deadX;
-  try {
-    const k = await tokenP; if (!k) return false;
-    const r = await fetch(API, { method: 'POST', body: JSON.stringify({ k, n, h, x, w }) }).then(r => r.json());
-    if (!r.ok) return false;
-    top = r.top || top; if (w) wills.push([n, h, x, w]);
-    renderRank(); return true;
-  } catch (e) { return false; }
-}
-
 async function leaveWill() {
   const w = $('will').value.trim().replace(/\s+/g, ' ').slice(0, 30);
   if (!w) { $('will').focus(); return; }
-  if (posted) return;
-  $('bWill').disabled = true; $('bWill').textContent = '남기는 중…';
-  const ok = await post(w);
+  if (willSent || DEV) return;
+  willSent = true; $('bWill').disabled = true; $('bWill').textContent = '남기는 중…';
+  let ok = false;
+  try {
+    const k = await deathP;
+    if (k) {
+      const r = await fetch(API, { method: 'POST', body: JSON.stringify({ op: 'will', k, w }) }).then(r => r.json());
+      if (r.ok) { ok = true; ranks = r.top || ranks; wills.push([myName(), deadH, deadX, w]); renderRank(); }
+    }
+  } catch (e) {}
   if (state !== 'dead') return;
   $('dForm').style.display = 'none'; $('bWill').style.display = 'none';
   const n = $('dNote'); n.className = 'note hot';
-  n.textContent = ok ? '유언이 하늘에 남았습니다' : '전하지 못했습니다. 연결을 확인해 주세요';
+  n.textContent = ok ? `유언이 ${deadH.toLocaleString()}m 하늘에 새겨졌습니다` : '전하지 못했습니다. 연결을 확인해 주세요';
+  if (!ok) willSent = false;
   if (document.activeElement) document.activeElement.blur();
 }
-function again() {
-  if (state !== 'dead' || performance.now() - deadAt < 700) return;
-  if (!posted && ranksIn(deadH)) post('');     // 유언 없이도 기록은 남긴다
-  startRun();
-}
+function again() { if (state !== 'dead' || performance.now() - deadAt < 800) return; startRun(); }
+function toMenu() { for (const p of ['pDead', 'pPause']) $(p).classList.remove('on'); setState('menu'); alt = 0; px = tx = W / 2; obs = []; mets = []; trail = []; resetCourse(); renderRank(); $('pStart').classList.add('on'); }
+$('bStart').addEventListener('click', startRun);
 $('bWill').addEventListener('click', leaveWill);
 $('bAgain').addEventListener('click', again);
+$('bMenu').addEventListener('click', () => { if (state === 'dead') toMenu(); });
 
-// ───────── 시작 ─────────
+// ═════════ 시작 ═════════
 resetCourse(); renderRank();
+if (document.fonts) document.fonts.ready.then(() => wrapCache.clear());
 fetch(API + '?a=load').then(r => r.json()).then(j => {
-  top = Array.isArray(j.top) ? j.top : []; wills = Array.isArray(j.wills) ? j.wills.filter(w => Array.isArray(w) && w.length >= 4) : [];
+  ranks = Array.isArray(j.top) ? j.top : [];
+  wills = Array.isArray(j.wills) ? j.wills.filter(w => Array.isArray(w) && w.length >= 4) : [];
+  deaths = j.deaths && typeof j.deaths === 'object' ? j.deaths : {};
+  flights = +j.flights || 0;
   loaded = true; renderRank();
 }).catch(() => { loaded = true; renderRank(); });
 requestAnimationFrame(frame);
