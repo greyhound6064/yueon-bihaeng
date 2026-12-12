@@ -348,8 +348,8 @@ function draw(now) {
     ctx.strokeStyle = '#f4f1de'; ctx.lineWidth = 1.2; ctx.beginPath();
     ctx.moveTo(w[2] - 3, y - 3); ctx.lineTo(w[2] + 3, y + 3); ctx.moveTo(w[2] + 3, y - 3); ctx.lineTo(w[2] - 3, y + 3); ctx.stroke();
     ctx.fillStyle = '#f4f1de'; ctx.font = '13px "Gowun Batang", serif';
-    w.l.forEach((s, i) => ctx.fillText(s, cx, y - 26 - (w.l.length - 1 - i) * 16));
-    ctx.globalAlpha = a * .7; ctx.font = '10px sans-serif'; ctx.fillText('— ' + w[0], cx, y - 12);
+    w.l.forEach((s, i) => ctx.fillText(s, cx, y + 24 + i * 16));
+    ctx.globalAlpha = a * .7; ctx.font = '10px sans-serif'; ctx.fillText('— ' + w[0], cx, y + 23 + w.l.length * 16);
   }
   ctx.globalAlpha = 1; ctx.lineWidth = 1;
 
